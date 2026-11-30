@@ -241,6 +241,38 @@ body {
   outline-offset: 3px;
 }
 
+/* ---------- Secondary CTA (Meesho)  << NEW >> ---------- */
+
+.cta-secondary-row { margin-top: 14px; }
+
+.cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  transition: background-color 320ms var(--ease), border-color 320ms var(--ease), transform 240ms var(--ease);
+}
+.cta-secondary svg { transition: transform 320ms var(--ease); }
+.cta-secondary:hover,
+.cta-secondary:focus-visible {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+.cta-secondary:hover svg,
+.cta-secondary:focus-visible svg { transform: translateX(4px); }
+.cta-secondary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
 /* ---------- Hero illustration ---------- */
 
 .hero__art {
@@ -352,6 +384,7 @@ body {
   .headline { max-width: 20ch; margin-left: auto; margin-right: auto; }
   .subtext { margin-left: auto; margin-right: auto; }
   .cta-row { justify-content: center; }
+  .cta-secondary-row { text-align: center; }   /* << NEW >> */
   .hero__art { order: -1; }
   .building-anim { max-width: 320px; }
 }
@@ -364,5 +397,6 @@ body {
     opacity: 1 !important;
     transform: none !important;
   }
-  .cta, .cta__bg, .cta__icon, .cta__arrow { transition: none; }
+  .cta, .cta__bg, .cta__icon, .cta__arrow,
+  .cta-secondary, .cta-secondary svg { transition: none; }   /* << NEW >> */
 }
