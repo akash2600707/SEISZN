@@ -1,4 +1,21 @@
-# SEISZN storefront
+# SEISZN production storefront
+
+The public GitHub Pages site uses public-build.jsx, app/PublicStore.jsx, app/Dispatch.jsx and lib/live.js. The published branch is Coming-soon. Keep CNAME and edit-v2 assets. Build from store with Node 24, npm ci and npx --yes esbuild@0.28.2 public-build.jsx --bundle --minify --outfile=store-live.js. Deploy as edit-v2/store-live.js with pages-index.html at /index.html and pages-dispatch.html at /dispatch/index.html. The existing edit-v2/style.css uses absolute font paths under /edit-v2/. Serve from https://seiszn.in. Only the Supabase anon key appears in browser code.
+
+Supabase stores active products, order items, orders, stock movements and payment/dispatch metadata. The live checkout migration is already applied. The site refreshes every 45 seconds while visible and on focus. It falls back to the last catalogue on failure, with checkout disabled. Website orders reserve stock immediately. The sales table distinguishes COD from prepaid and separates the ₹30 COD fee from total shipping charges. Cash orders remain pending until handled. Confirm every order with the customer before shipping. Cancellation in /dispatch/ restores stock on pending unpacked COD orders. The new workflow is independent of the older Vercel admin. Avoid editing the same order through multiple admin apps. No Meesho stock synchronisation.
+
+## Provider setup
+
+Set Edge Function secrets privately in the Supabase dashboard. Never commit them.
+
+- SEISZN_ADMIN_TOKEN is a random secret of at least 32 characters. Enter it at /dispatch/ to access the latest 100 orders.
+- SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD belong to the API user. SHIPROCKET_PICKUP defaults to seiszn kovur. Use 25 × 30 × 5 cm packages and enter the actual packed grams. A confirmed admin action creates a Shiprocket order. Arrange AWB and pickup in Shiprocket. Reconcile any ambiguous submission with the provider before clearing a review flag.
+- Configure the payment.captured webhook at https://kvaayidxazvepfblgpgg.supabase.co/functions/v1/seiszn-payment before saving RAZORPAY_WEBHOOK_SECRET, RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET. Use auto capture. The checkout option requires live keys. Verify provider configuration in staging first. The webhook function validates the signature on the raw body and has gateway JWT verification disabled. The store function requires a valid gateway JWT. Unpaid reservations expire on the first store configuration refresh after 30 minutes. Check payment_alert for late captures that require manual reconciliation and refunds.
+- Both functions and the migration are tracked under supabase/. Run node checkout.test.mjs and node provider.test.mjs for the isolated PostgreSQL and simulated provider checks. No live payments or shipments are issued by these tests.
+
+## Separate Next.js development app
+
+The following notes apply to the separate development app only. It is not the checkout backend for the public site.
 
 Next.js App Router, React and PostgreSQL. Use this directory as the app root. Node 24, npm ci, npm test, npm run build, npm start. For local development use npm run dev.
 
