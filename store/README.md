@@ -4,13 +4,13 @@ Next.js App Router, React and PostgreSQL. Use this directory as the app root. No
 
 ## Preview
 
-No environment variables are required. The snapshot contains 16 styles with 17 photographed variants. The static preview entry point is preview.jsx. It uses the same customer component without the server. Checkout creates a local demonstration receipt only. The wishlist, bag, measurements and recent receipts live in browser storage. The cover is an editorial image.
+No environment variables are required. The snapshot contains 30 styles with 102 variants and 104 gallery filenames. The static preview entry point is preview.jsx. It uses the same customer component without the server. Checkout creates a local demonstration receipt only. The wishlist, bag, measurements and recent receipts live in browser storage. The cover is an editorial image.
 
 ## Catalogue
 
-With DATABASE_URL set, the dynamic storefront reads active products from the existing SEISZN Supabase PostgreSQL schema on each page load. Use a server-only restricted role and TLS with certificate verification. The connection needs read access to products, variants and the scoped store settings. Sales require orders and order_items read/insert, order status and AWB updates, sequence usage, and execution of adjust_stock. Administration also requires variant price updates and scoped settings writes. No schema migration or seed is run by this project.
+With DATABASE_URL set, the dynamic storefront reads active products from the existing SEISZN Supabase PostgreSQL schema on each page load. Use a server-only restricted role and TLS with certificate verification. The connection needs read access to products, product_images, variants and the scoped store settings. Sales require orders and order_items read/insert, order status and AWB updates, sequence usage, and execution of adjust_stock. Administration also requires variant price updates and scoped settings writes. No schema migration or seed is run by this project.
 
-Only listed image mappings in lib/photos.json are used by default. Each key is a variant UUID and the value matches the WebP filename stem in public. Verify physical colour, size, fit, inventory, pricing and image rights before selling. To expand coverage, add mappings and images or set VERIFIED_IMAGE_BASE after verifying the remote directory contains all remaining variant image_file values. Variants without a label size or an image remain hidden. Charts must be in inches with a matching size. Fit comparison uses a one-inch tolerance, with optional room added to bust and waist.
+The storefront uses the selected variant image_file or the first product_images filename in position order. Image URLs use the existing SEISZN Shopify CDN unless VERIFIED_IMAGE_BASE overrides it. The private preview includes local copies of all 104 files under /catalog. Existing WebP files remain as fallbacks. Missing sizes remain visible with checkout disabled. Verify physical stock, sizes, colours and pricing before launch. Charts must be in inches with a matching size. Fit comparison uses a one-inch tolerance, with optional room added to bust and waist.
 
 ## Admin and launch
 

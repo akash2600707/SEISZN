@@ -775,3 +775,52 @@ summary {
   background: #efe4db;
   padding: 12px;
 }
+
+.choices button {
+  padding: 5px 10px 5px 5px;
+  font-size: 13px;
+}
+.choices img {
+  width: 34px;
+  height: 44px;
+  object-position: center top;
+}
+.options {
+  color: var(--wine);
+  font-size: 12px;
+  font-weight: 550;
+  gap: 5px;
+}
+.missing {
+  margin: auto;
+  padding: 14px;
+}
+@media (min-width: 761px) and (max-width: 1130px) {
+  .tabs {
+    gap: 12px;
+  }
+  .heading h2 {
+    font-size: 34px;
+  }
+  .heading {
+    gap: 15px;
+  }
+}
+@media (min-width: 1021px) and (max-width: 1180px) {
+  nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .tabs {
+    gap: 15px;
+  }
+  .tabs button {
+    gap: 3px;
+  }
+  .tabs {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+}

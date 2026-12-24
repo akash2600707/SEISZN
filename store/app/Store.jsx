@@ -20,12 +20,31 @@ import {
   Camera,
   ZoomIn,
 } from "lucide-react";
-import { fits, money, pack } from "../lib/catalog";
+import { fits, money, pack, shopImages } from "../lib/catalog";
 const slides = [
   ["The everyday edit", "Everyday,", "reimagined.", "Shop the edit", "All"],
   ["Tops", "In full", "bloom.", "Shop tops", "Tops"],
   ["Tunics", "A softer", "silhouette.", "Shop tunics", "Tunics"],
 ];
+function Garment({ v, loading = "eager" }) {
+  const [failed, set] = useState(0);
+  const sources = [
+    v.img,
+    v.img?.startsWith("/catalog/") &&
+      shopImages + "/" + v.img.split("/").at(-1),
+    v.sku && "/" + v.sku + ".webp",
+  ].filter(Boolean);
+  return sources[failed] ? (
+    <img
+      src={sources[failed]}
+      loading={loading}
+      alt={v.title + " · " + v.color}
+      onError={() => set(failed + 1)}
+    />
+  ) : (
+    <span className="missing">Photo pending</span>
+  );
+}
 function saved(key, init) {
   try {
     return JSON.parse(localStorage.getItem("seiszn:" + key)) ?? init;
@@ -122,7 +141,7 @@ export default function Store({
       (cat === "All" || v.category === cat) &&
       (!price || v.price <= Number(price)) &&
       (!size || size === v.size) &&
-      (!avail || v.stock > 0) &&
+      (!avail || (v.ready && v.stock > 0)) &&
       fits(v, fit) &&
       [v.title, v.color, v.type, v.sku]
         .join(" ")
@@ -200,7 +219,7 @@ export default function Store({
     return (
       <div className="item" key={v.id}>
         <button onClick={() => view(v)}>
-          <img src={v.img} alt={v.title} />
+          <Garment v={v} />
         </button>
         <div>
           <button onClick={() => view(v)}>{v.title}</button>
@@ -314,7 +333,7 @@ export default function Store({
   const nav = (
     <>
       <button onClick={() => shop("All")}>Shop all</button>
-      {["Tops", "Tunics"].map((c) => (
+      {["Dresses", "Tops", "Tunics"].map((c) => (
         <button key={c} onClick={() => shop(c)}>
           {c}
         </button>
@@ -425,7 +444,10 @@ export default function Store({
                 className={cat === c ? "on" : ""}
                 onClick={() => C(c)}
               >
-                {c}
+                {c}{" "}
+                {c === "All" ? (
+                  <span>({new Set(products.map((v) => v.group)).size})</span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -448,11 +470,7 @@ export default function Store({
             <article key={v.id}>
               <div className="photo">
                 <button className="pic" onClick={() => view(v)}>
-                  <img
-                    loading={i < 4 ? "eager" : "lazy"}
-                    src={v.img}
-                    alt={v.title}
-                  />
+                  <Garment v={v} loading={i < 4 ? "eager" : "lazy"} />
                 </button>
                 {heart(v)}
                 <button
@@ -472,6 +490,12 @@ export default function Store({
                 {v.color} · {v.size}{" "}
                 {v.measure && " · Bust " + v.measure.Bust + "″"}
               </p>
+              {products.filter((x) => x.group === v.group).length > 1 && (
+                <button className="options" onClick={() => view(v)}>
+                  View {products.filter((x) => x.group === v.group).length}{" "}
+                  options <ArrowRight size={13} />
+                </button>
+              )}
               <LinkOut v={v} />
             </article>
           ))}
@@ -660,7 +684,7 @@ export default function Store({
                 className={"big " + (zoom ? "zoom" : "")}
                 onClick={() => U(!zoom)}
               >
-                <img src={current.img} alt={current.title} />
+                <Garment key={current.id} v={current} />
                 <ZoomIn />
               </button>
               <div className="line">
@@ -669,8 +693,8 @@ export default function Store({
               </div>
               <strong>{money(current.price)}</strong>
               <p>
-                {current.stock ? current.stock + " in stock" : "Sold out"} ·{" "}
-                {current.sku}
+                {current.stock ? current.stock + " in stock" : "Sold out"}
+                {current.sku && " · " + current.sku}
               </p>
               <div className="choices">
                 {currentItems.map((v) => (
@@ -679,7 +703,7 @@ export default function Store({
                     className={current.id === v.id ? "picked" : ""}
                     onClick={() => view(v)}
                   >
-                    {v.color} / {v.size}
+                    <Garment v={v} loading="lazy" /> {v.color} / {v.size}
                   </button>
                 ))}
               </div>
@@ -700,22 +724,44 @@ export default function Store({
               {fitButton}
               <button
                 className="solid"
-                disabled={!current.stock || bag[current.id] >= current.stock}
+                disabled={
+                  !current.ready ||
+                  !current.stock ||
+                  bag[current.id] >= current.stock
+                }
                 onClick={() => add(current)}
               >
-                {!current.stock
-                  ? "Sold out"
-                  : bag[current.id] >= current.stock
-                    ? "Already in bag"
-                    : "Add to bag"}{" "}
+                {!current.ready
+                  ? "Details pending"
+                  : !current.stock
+                    ? "Sold out"
+                    : bag[current.id] >= current.stock
+                      ? "Already in bag"
+                      : "Add to bag"}{" "}
                 <ShoppingBag size={18} />
               </button>
-              {!!current.stock && (
+              {current.ready && !!current.stock && (
                 <button className="outline" onClick={() => add(current, true)}>
                   Buy now
                 </button>
               )}
               <LinkOut v={current} />
+              {!!current.extras.length && (
+                <details>
+                  <summary>
+                    More photos of this style <ChevronDown />
+                  </summary>
+                  <p>Colours may differ from your selection.</p>
+                  {current.extras.map((url) => (
+                    <img
+                      key={url}
+                      loading="lazy"
+                      src={url}
+                      alt={current.title + " — additional view"}
+                    />
+                  ))}
+                </details>
+              )}
               <details>
                 <summary>
                   Details &amp; care <ChevronDown />

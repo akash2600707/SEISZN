@@ -1,15 +1,30 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+
 import { catalogue, pack, marketplace, fits } from "./lib/catalog.js";
 import rows from "./lib/snapshot.json" with { type: "json" };
 import { authorized, checkout } from "./lib/server.js";
 const products = catalogue(rows);
-test("each photographed option has a unique variant and local image", () => {
-  assert.equal(products.length, 17);
-  assert.equal(new Set(products.map((v) => v.id)).size, 17);
-  assert.equal(new Set(products.map((v) => v.group)).size, 16);
-  for (const v of products) assert.ok(existsSync("public" + v.img));
+test("all active styles and variants are visible, including pending sizes", () => {
+  assert.equal(products.length, 102);
+  assert.equal(new Set(products.map((v) => v.id)).size, 102);
+  assert.equal(new Set(products.map((v) => v.group)).size, 30);
+  const files = new Set(rows.flatMap((p) => p.gallery));
+  assert.equal(files.size, 104);
+  assert.deepEqual(
+    new Set(
+      products
+        .flatMap((v) => [v.img, ...v.extras])
+        .map((url) => decodeURIComponent(url.split("/").at(-1))),
+    ),
+    files,
+  );
+  for (const v of products)
+    assert.ok(files.has(decodeURIComponent(v.img.split("/").at(-1))));
+  const pending = products.filter((v) => !v.ready);
+  assert.equal(pending.length, 12);
+  for (const v of pending)
+    assert.throws(() => pack([{ id: v.id, qty: 1, price: v.price }], products));
 });
 test("fit requires a matching size chart and considers ease", () => {
   assert.ok(fits(products[0], { Bust: 32, ease: 2, Length: 24 }));

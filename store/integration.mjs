@@ -6,6 +6,7 @@ const db = new PGlite();
 try {
   await db.exec(`create table products(id uuid primary key,title text,type text,description text,size_chart jsonb, active boolean default true,sort_order int);
 create table variants(id uuid primary key,product_id uuid,price int,stock int,color text,size text,image_file text);
+create table product_images(product_id uuid,file_name text,position int);
 create table settings(key text primary key,value jsonb);
 create table orders(id uuid primary key,order_no text default 'TEST',status text default 'pending', customer_name text,phone text,address text,city text,state text,pincode text,subtotal int,total int,shipping int);
 create table order_items(order_id uuid,variant_id uuid,product_title text,color text,size text,price int,qty int);
@@ -18,6 +19,12 @@ create function adjust_stock(uuid,int,text,text) returns int language sql as $$u
       p.description,
       p.size_chart,
     ]);
+    for (const [position, file] of p.gallery.entries())
+      await db.query("insert into product_images values ($1,$2,$3)", [
+        p.id,
+        file,
+        position,
+      ]);
     for (let v of p.variants)
       await db.query("insert into variants values ($1,$2,$3,$4,$5,$6,$7)", [
         v.id,
@@ -29,7 +36,11 @@ create function adjust_stock(uuid,int,text,text) returns int language sql as $$u
         v.file,
       ]);
   }
-  const v = (await getCatalog(db)).products[0];
+  const catalog = (await getCatalog(db)).products;
+  assert.equal(catalog.length, 102);
+  assert.equal(new Set(catalog.map((v) => v.group)).size, 30);
+  assert.ok(catalog.every((v) => v.img));
+  const v = catalog[0];
   const b = {
     id: crypto.randomUUID(),
     shipping: 50,

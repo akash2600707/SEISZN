@@ -29,6 +29,7 @@ const linksQuery =
   "select key,value from public.settings where key like 'seiszn.meesho.%'";
 const prefix = "seiszn.meesho.";
 const query = `select p.id,p.title,p.type,p.description,p.size_chart,
+array(select file_name from public.product_images i where i.product_id=p.id order by position) gallery,
 json_agg(json_build_object('id',v.id,'color',v.color,'size',v.size,'stock',v.stock,'price',v.price,'file',v.image_file) order by v.id) variants
 from public.products p join public.variants v on v.product_id=p.id where p.active group by p.id order by p.sort_order,p.id`;
 export async function getCatalog(conn = db, admin = false) {

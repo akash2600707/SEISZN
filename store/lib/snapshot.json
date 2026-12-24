@@ -5,24 +5,20 @@
     "type": "Tunic Top",
     "handle": "elegant-solid-v-neck-tunic",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "36",
-          "Size": "XL",
-          "Waist": "34",
-          "Length": "24"
-        }
-      ],
+      "rows": [{ "Bust": "36", "Size": "XL", "Waist": "34", "Length": "24" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Elevate your everyday wardrobe with our Elegant Solid V-Neck Tunic. Perfectly balancing professional polish with weekend comfort, this top features a flattering V-neckline and stylish three-quarter sleeves with subtle puff shoulder detailing.\nCrafted from a lightweight, breathable fabric, it's designed to keep you comfortable from your morning meeting to evening coffee dates. The unique \"WOW\" accent patch adds a touch of modern personality to a classic silhouette.",
     "variants": [
+      {
+        "id": "9b85f0be-0cf7-4880-9c7e-e44835c7ee43",
+        "size": "xl",
+        "color": "Caramel Brown",
+        "price": 549,
+        "stock": 1,
+        "file": "S02901.jpg"
+      },
       {
         "id": "dc608282-57a2-47d3-95db-b5edda796ad1",
         "size": "xl",
@@ -39,6 +35,116 @@
         "stock": 1,
         "file": "S02903.jpg"
       }
+    ],
+    "gallery": ["S02901.jpg", "S02902.jpg", "S02903.jpg"]
+  },
+  {
+    "id": "2b489d41-f577-45ba-93c7-a5ae1b757926",
+    "title": "Sweetheart Neck Layered Cami Dress",
+    "type": "Cami Dress",
+    "handle": "seiszn-layered-cami-dress",
+    "size_chart": {
+      "rows": [{ "Bust": "32", "Size": "s", "Waist": "30", "Length": "30" }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Bring a touch of sweet, vintage-inspired charm to your wardrobe with this lovely Sweetheart Neck Layered Cami Dress. Featuring a flattering silhouette and decorative button details, this dress is perfect for layering over blouses in cooler weather or wearing on its own during the summer months!\nKey Features & Style:\nClassic Polka Dot Pattern: Subtle white dots on a rich, solid background create a timeless retro feel.\nFlattering A-Line Cut: The skirt flares gently from the waist, offering a comfortable fit and a beautiful shape.\nSweetheart Neckline: The contoured neckline adds a feminine and charming touch.\nFull Button Detailing: A row of decorative white buttons runs down the front, enhancing the vintage aesthetic.\nVersatile Layering Piece: Designed to be layered over a simple tee or a puff-sleeve blouse for an adorable, doll-like look, or worn solo as a cami dress.",
+    "variants": [
+      {
+        "id": "03b83903-5b53-4758-b7c3-7fbb100c17fa",
+        "size": "s",
+        "color": "Royal Blue Polka Print",
+        "price": 529,
+        "stock": 1,
+        "file": "sweetheart-neck-layered-cami-dress-product-tag-seiszn-1268248.png"
+      },
+      {
+        "id": "b3d9b9fd-3efb-4e6e-8c57-bb7822e17131",
+        "size": "s",
+        "color": "Green Polka Print",
+        "price": 529,
+        "stock": 1,
+        "file": "sweetheart-neck-layered-cami-dress-product-tag-seiszn-4007612.png"
+      },
+      {
+        "id": "46a2349f-a6f6-4ceb-a31d-0eda9b6538dc",
+        "size": "s",
+        "color": "Burgundy Polka Print",
+        "price": 529,
+        "stock": 1,
+        "file": "sweetheart-neck-layered-cami-dress-product-tag-seiszn-8714925.png"
+      },
+      {
+        "id": "1fcdfbbd-5196-4778-b8e2-00025ccc9b88",
+        "size": "s",
+        "color": "Royal Plum",
+        "price": 529,
+        "stock": 0,
+        "file": "sweetheart-neck-layered-cami-dress.png"
+      }
+    ],
+    "gallery": [
+      "sweetheart-neck-layered-cami-dress.png",
+      "sweetheart-neck-layered-cami-dress-product-tag-seiszn-4007612.png",
+      "sweetheart-neck-layered-cami-dress-product-tag-seiszn-1268248.png",
+      "sweetheart-neck-layered-cami-dress-product-tag-seiszn-8714925.png"
+    ]
+  },
+  {
+    "id": "2b5d8632-6692-4007-ac5f-1e3aa7a6548c",
+    "title": "Women’s Floral Print V-Neck A-Line Midi Dress with Matching Belt",
+    "type": "Midi Dress",
+    "handle": "women-s-floral-print-v-neck-a-line-midi-dress-with-matching-belt",
+    "size_chart": null,
+    "description": "Step into effortless elegance with this stunning A-line midi dress, featuring a unique geometric floral pattern. Designed to flatter, this dress combines a sophisticated V-neckline with trendy puff sleeves and a matching fabric belt to cinch your waist perfectly. Whether you're attending a garden party or a casual office meeting, this versatile piece offers a polished look with maximum comfort.",
+    "variants": [
+      {
+        "id": "1fadbd66-9c38-42bc-8fc6-063e5312f5a7",
+        "size": null,
+        "color": "Dusty Rose",
+        "price": 832,
+        "stock": 1,
+        "file": "S01301.jpg"
+      },
+      {
+        "id": "ef2f13be-b1e8-488e-8475-6dcc4829ac5a",
+        "size": null,
+        "color": "Sage Green",
+        "price": 832,
+        "stock": 1,
+        "file": "S01302.jpg"
+      },
+      {
+        "id": "a8ba74d1-a288-4c06-b6fe-8e9c6760d369",
+        "size": null,
+        "color": "Classic White",
+        "price": 832,
+        "stock": 1,
+        "file": "S01303.jpg"
+      },
+      {
+        "id": "0829b3a7-a7be-4490-a736-fb074489c4d4",
+        "size": null,
+        "color": "Soft Lavender",
+        "price": 832,
+        "stock": 1,
+        "file": "S01304.jpg"
+      },
+      {
+        "id": "08028acd-f951-4a0e-a2d6-36cf0c4549f3",
+        "size": null,
+        "color": "Sky Blue",
+        "price": 832,
+        "stock": 1,
+        "file": "S01305.jpg"
+      }
+    ],
+    "gallery": [
+      "S01302.jpg",
+      "S01303.jpg",
+      "S01301.jpg",
+      "S01304.jpg",
+      "S01305.jpg"
     ]
   },
   {
@@ -47,21 +153,9 @@
     "type": "Tunic Top",
     "handle": "womens-floral-geometric-print-rayon-tunic-top-with-3-4-sleeves",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "36",
-          "Size": "XL",
-          "Waist": "32",
-          "Length": "22"
-        }
-      ],
+      "rows": [{ "Bust": "36", "Size": "XL", "Waist": "32", "Length": "22" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Where tradition meets contemporary design — this stunning rayon tunic is crafted for the woman who moves through her day with effortless grace. The rich fusion of hand-inspired floral motifs and bold geometric patterns creates a print that feels both artistic and timeless.\nCut from lightweight, breathable rayon, it drapes beautifully against the body, offering a relaxed yet flattering silhouette. The curved hemline elongates your frame, while the 3/4 sleeves strike the perfect balance between coverage and ease.\nDress it up with block heels and statement earrings, or keep it casual with white sneakers — this tunic adapts to every mood and moment.\nFabric: Lightweight breathable rayon\nSleeves: 3/4 length\nFit: Relaxed, flattering silhouette\nHemline: Curved for a feminine finish\nOccasion: Casual, work-from-home, day outings",
     "variants": [
@@ -72,8 +166,64 @@
         "price": 549,
         "stock": 1,
         "file": "S03201.jpg"
+      },
+      {
+        "id": "638d4700-0738-4529-9edd-d8257666a836",
+        "size": "xl",
+        "color": "Indigo Blue",
+        "price": 549,
+        "stock": 1,
+        "file": "S03202.jpg"
+      },
+      {
+        "id": "6ed61b4b-4cd1-42f7-b595-013e8872d3c1",
+        "size": "xl",
+        "color": "Rich Brown",
+        "price": 549,
+        "stock": 1,
+        "file": "S03203.jpg"
       }
-    ]
+    ],
+    "gallery": ["S03201.jpg", "S03202.jpg", "S03203.jpg"]
+  },
+  {
+    "id": "373a9ea6-d65f-4c55-b5af-9713836a7ebe",
+    "title": "Sparkle Textured Full-Length Maxi Shirt Dress with Long Sleeves",
+    "type": "Maxi Dress",
+    "handle": "sparkle-textured-full-length-maxi-shirt-dress-with-long-sleeves",
+    "size_chart": {
+      "rows": [{ "Bust": 34, "Size": "M", "Waist": 32, "Length": 46 }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Make a subtle statement with this unique Full-Length Shirt Dress. Designed with a collared neckline and long sleeves, the dress is covered in a delicate sparkle texture that catches the light beautifully. The A-line maxi length provides modest coverage, while the matching belt and decorative chest pocket detail add a contemporary flair.",
+    "variants": [
+      {
+        "id": "110a6fbc-c515-4671-880b-7b25b38a2d64",
+        "size": null,
+        "color": "Forest Green",
+        "price": 599,
+        "stock": 1,
+        "file": "S01001.jpg"
+      },
+      {
+        "id": "4f0b7a20-3d37-477d-81e0-9eb53040a248",
+        "size": null,
+        "color": "Deep Burgundy",
+        "price": 599,
+        "stock": 1,
+        "file": "S01002.jpg"
+      },
+      {
+        "id": "7e83c055-27e3-4f6a-a1ea-0e5e1b7f8f3e",
+        "size": null,
+        "color": "Royal Plum",
+        "price": 599,
+        "stock": 1,
+        "file": "S01003.jpg"
+      }
+    ],
+    "gallery": ["S01001.jpg", "S01002.jpg", "S01003.jpg", "S01005.jpg"]
   },
   {
     "id": "446bea9c-9d68-441d-b44b-274888b1079a",
@@ -90,8 +240,25 @@
         "price": 399,
         "stock": 1,
         "file": "S01901.jpg"
+      },
+      {
+        "id": "4b331c1f-c298-4c5d-936f-b829e1941578",
+        "size": "m",
+        "color": "Steel Blue",
+        "price": 399,
+        "stock": 1,
+        "file": "S01902.jpg"
+      },
+      {
+        "id": "1bdea389-fb85-41cc-9fc8-b7a88f0c22a5",
+        "size": "m",
+        "color": "Sage Green",
+        "price": 399,
+        "stock": 1,
+        "file": "S01903.jpg"
       }
-    ]
+    ],
+    "gallery": ["S01901.jpg", "S01902.jpg", "S01903.jpg"]
   },
   {
     "id": "44e433cf-a4a8-4a16-afaf-4aa0fad9bea2",
@@ -109,7 +276,8 @@
         "stock": 3,
         "file": "S02501.jpg"
       }
-    ]
+    ],
+    "gallery": ["S02501.jpg"]
   },
   {
     "id": "553e4a1c-1d90-40dd-a718-f4c37f36fbeb",
@@ -117,24 +285,28 @@
     "type": "Top",
     "handle": "womens-corset-waist-peplum-graphic-tee-lace-up-cinched-waist-t-shirt",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "36",
-          "Size": "XL",
-          "Waist": "32",
-          "Length": "22"
-        }
-      ],
+      "rows": [{ "Bust": "36", "Size": "XL", "Waist": "32", "Length": "22" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "This isn't just a t-shirt — it's a statement. The Corset-Waist Peplum Tee takes the ease of everyday basics and transforms them into something bold, feminine, and utterly unforgettable.\nA built-in wide corset-style belt with functional lace-up detailing cinches the waist and flares into a chic peplum hem, creating a silhouette that's equal parts streetwear and high fashion. Wear it tucked, untucked, or belted — every way works.\nStyle: Graphic tee with built-in corset waist & peplum hem\nDetail: Functional lace-up cinched waist for a customisable fit\nSilhouette: Waist-defining with a flared peplum finish\nFabric: Soft, lightweight — comfortable for all-day wear\nOccasion: Casual, street style, evening out\nPair with high-waisted jeans or a mini skirt and let this tee do all the talking.",
     "variants": [
+      {
+        "id": "d2ee9433-9d25-4077-bc12-ddfb85d933b8",
+        "size": "xl",
+        "color": "Cherry Red",
+        "price": 399,
+        "stock": 1,
+        "file": "S02301.jpg"
+      },
+      {
+        "id": "1486b788-d18c-450b-8b64-c5102f43cd4d",
+        "size": "xl",
+        "color": "Navy Blue",
+        "price": 399,
+        "stock": 1,
+        "file": "S02302.jpg"
+      },
       {
         "id": "80e4f005-0ae2-4032-a434-700242239b8e",
         "size": "xl",
@@ -143,7 +315,8 @@
         "stock": 1,
         "file": "S02303.jpg"
       }
-    ]
+    ],
+    "gallery": ["S02303.jpg", "S02301.jpg", "S02302.jpg"]
   },
   {
     "id": "5836da02-1b8f-4c59-a949-4092c0e1e74f",
@@ -152,20 +325,10 @@
     "handle": "womens-boho-feather-print-smock-top",
     "size_chart": {
       "rows": [
-        {
-          "Bust": "36 -38",
-          "Size": "XL",
-          "Waist": "32",
-          "Length": "24"
-        }
+        { "Bust": "36 -38", "Size": "XL", "Waist": "32", "Length": "24" }
       ],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Embrace effortless bohemian style with our Feather Print Smock Top. Designed with a flattering square neckline and a pleated empire waist, this blouse creates a beautiful, flowing silhouette that is both comfortable and chic.\nFeaturing a vibrant, multi-colored feather-inspired circular print, this top is accented with a three-button decorative placket and a delicate drawstring at the bust. The 3/4 length sleeves make it an ideal transitional piece for any season.",
     "variants": [
@@ -176,7 +339,130 @@
         "price": 489,
         "stock": 1,
         "file": "S03001.jpg"
+      },
+      {
+        "id": "cf9658ef-179b-47ed-8e5b-840ed75283b8",
+        "size": "XXL",
+        "color": "Warm Brown",
+        "price": 489,
+        "stock": 1,
+        "file": "S03002.jpg"
+      },
+      {
+        "id": "42477d17-60bb-49a3-93c0-3a6393b1f910",
+        "size": "XXL",
+        "color": "Sunshine Yellow",
+        "price": 489,
+        "stock": 1,
+        "file": "S03003.jpg"
       }
+    ],
+    "gallery": ["S03002.jpg", "S03003.jpg", "S03001.jpg"]
+  },
+  {
+    "id": "5ec89c3d-cf08-49d1-be1e-865a48a3f45e",
+    "title": "Executive Blazer-Style V-Neck Midi Dress",
+    "type": "Midi Dress",
+    "handle": "executive-blazer-style-v-neck-midi-dress",
+    "size_chart": {
+      "rows": [
+        { "Bust": "36", "Size": "M", "Waist": "32", "Length": "40" },
+        { "Bust": "40", "Size": "L", "Waist": "36", "Length": "40" }
+      ],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Introducing the ultimate piece for the modern professional wardrobe: the Blazer-Style V-Neck Midi Dress. This dress blends the sophistication of a tailored blazer with the ease of a one-piece dress, making it perfect for office meetings, business casual environments, or upscale events. The flattering A-line silhouette is designed to move gracefully while maintaining a sharp, polished look.",
+    "variants": [
+      {
+        "id": "6a42468e-274a-486d-8f0c-42871c77fb22",
+        "size": "l",
+        "color": "Ocean Teal",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00501.png"
+      },
+      {
+        "id": "cb888406-6093-4352-aaa8-bf38bebb010f",
+        "size": "m",
+        "color": "Ocean Teal",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00501.png"
+      },
+      {
+        "id": "ddccbef0-3307-4bbe-b078-6c77672c0de7",
+        "size": "m",
+        "color": "Classic Black",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00502.png"
+      },
+      {
+        "id": "ef6c775e-e835-4a14-8565-f6ad84ae79d3",
+        "size": "l",
+        "color": "Classic Black",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00502.png"
+      },
+      {
+        "id": "02d4d679-7df1-43eb-8fba-e6da30322856",
+        "size": "l",
+        "color": "Sage Green",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00504.png"
+      },
+      {
+        "id": "10020d3a-6dfe-4382-83d0-0971fcf00e30",
+        "size": "m",
+        "color": "Sage Green",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00504.png"
+      },
+      {
+        "id": "a0896b2a-8cc4-4e6f-baac-d2700c678deb",
+        "size": "l",
+        "color": "Soft Lavender",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00505.png"
+      },
+      {
+        "id": "f598fe83-4a3a-4724-97e4-af9d977afeea",
+        "size": "m",
+        "color": "Soft Lavender",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00505.png"
+      },
+      {
+        "id": "0cd994c8-b551-4fc6-9653-d985b38e6362",
+        "size": "l",
+        "color": "Powder Blue",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00506.png"
+      },
+      {
+        "id": "cb1d3042-73e7-46ca-862b-cb37c780eb55",
+        "size": "m",
+        "color": "Powder Blue",
+        "price": 859,
+        "stock": 1,
+        "file": "S002_00506.png"
+      }
+    ],
+    "gallery": [
+      "S002_00501.png",
+      "S002_00502.png",
+      "S002_00503.png",
+      "S002_00504.png",
+      "S002_00505.png",
+      "S002_00506.png",
+      "S002_00507.png"
     ]
   },
   {
@@ -185,24 +471,28 @@
     "type": "Short Top",
     "handle": "womens-printed-short-sleeve-top-with-tie-front-neckline",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "36",
-          "Size": "XL",
-          "Waist": "32",
-          "Length": "22"
-        }
-      ],
+      "rows": [{ "Bust": "36", "Size": "XL", "Waist": "32", "Length": "22" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Make a statement with our Printed Short Sleeve Top with Tie-Front Neckline, a versatile piece that balances edgy structural details with a relaxed fit. Featuring a unique double-breasted button arrangement and an adjustable tie-front neckline, this top is designed for the modern woman who loves a touch of utility in her fashion.\nThe all-over abstract print adds a contemporary flair, while the slightly puffed short sleeves provide a feminine silhouette that pairs perfectly with denim shorts or high-waisted jeans. Crafted for comfort, this top is an ideal choice for weekend outings, casual meetups, or stylish everyday wear.",
     "variants": [
+      {
+        "id": "761143fb-ed21-4b85-aa41-3f1dec7043af",
+        "size": "xl",
+        "color": "Wine Red",
+        "price": 459,
+        "stock": 1,
+        "file": "S03101.jpg"
+      },
+      {
+        "id": "1282e802-fa6e-4150-9e26-adcbbd9fb576",
+        "size": "xl",
+        "color": "Olive Green",
+        "price": 459,
+        "stock": 1,
+        "file": "S03102.jpg"
+      },
       {
         "id": "f1758ad9-7e31-44d5-80ea-351784972c23",
         "size": "xl",
@@ -211,7 +501,43 @@
         "stock": 1,
         "file": "S03103.jpg"
       }
-    ]
+    ],
+    "gallery": ["S03101.jpg", "S03102.jpg", "S03103.jpg"]
+  },
+  {
+    "id": "6425b1f8-e159-46db-ac45-97c0c3e555a0",
+    "title": "Women's Graphic Print Color-Block Mini Dress with Smocked Waist",
+    "type": "Mini Dress",
+    "handle": "womens-graphic-print-color-block-mini-dress-with-smocked-waist",
+    "size_chart": null,
+    "description": "One dress. Endless possibilities. This graphic color-block mini dress is the kind of piece that makes getting dressed feel exciting again.\nA vintage-inspired bicycle graphic on a cream bodice meets bold color-blocked accents on the collar, sleeves, and skirt — creating a look that's playful, confident, and completely unique. The high-rise smocked waistband cinches beautifully without sacrificing comfort, giving you a flattering silhouette that moves with you all day long.\nStyle: Graphic print color-block mini dress\nWaist: High-rise smocked for a flexible, flattering fit\nGraphic: Vintage \"Lofty Fashion\" bicycle print on cream bodice\nFabric: Lightweight, breathable — cool and comfortable all day\nOccasion: Casual outings, brunches, weekend adventures\nWear it as a dress or style it as a top over wide-leg trousers — either way, you'll turn heads.",
+    "variants": [
+      {
+        "id": "438e9e63-26f4-4418-b48f-64b068476548",
+        "size": "freesize",
+        "color": "Mustard Gold",
+        "price": 399,
+        "stock": 1,
+        "file": "S02101.jpg"
+      },
+      {
+        "id": "4ac9dbe3-85a0-470c-8448-6a5c9c00f174",
+        "size": "freesize",
+        "color": "Deep Maroon",
+        "price": 399,
+        "stock": 1,
+        "file": "S02102.jpg"
+      },
+      {
+        "id": "e6891cab-5ac8-471d-a8a9-bdf406b5b428",
+        "size": "freesize",
+        "color": "Magenta Pink",
+        "price": 399,
+        "stock": 1,
+        "file": "S02103.jpg"
+      }
+    ],
+    "gallery": ["S02102.jpg", "S02101.jpg", "S02103.jpg"]
   },
   {
     "id": "8140b62c-d208-441e-8521-afd699223962",
@@ -228,7 +554,76 @@
         "price": 449,
         "stock": 1,
         "file": "S01801.jpg"
+      },
+      {
+        "id": "1b8c5d76-4b6f-4670-949b-41e9cdca513a",
+        "size": "m",
+        "color": "Soft Lavender",
+        "price": 449,
+        "stock": 1,
+        "file": "S01802.jpg"
+      },
+      {
+        "id": "9dddf5fd-8a48-485d-976e-b711f6a5c28e",
+        "size": "m",
+        "color": "Sky Blue",
+        "price": 449,
+        "stock": 1,
+        "file": "S01803.jpg"
       }
+    ],
+    "gallery": ["S01801.jpg", "S01802.jpg", "S01803.jpg"]
+  },
+  {
+    "id": "879c54b6-297d-4c9e-9e5f-7a0dffa76864",
+    "title": "Meadow A-Line Pinafore Dress",
+    "type": "Dress",
+    "handle": "meadow-a-line-pinafore-dress-layering-jumper-with-contrast-embroidery",
+    "size_chart": {
+      "rows": [{ "Bust": 36, "Size": "XXL", "Waist": 34, "Length": 38 }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "The \"Meadow\" A-Line Pinafore Dress\nStep into effortless charm with the Meadow Pinafore Dress — a beautiful piece that blends vintage-inspired style with modern versatility, ensuring it will be the sophisticated centrepiece of your wardrobe year-round.\nFeaturing delicate Contrast Floral Embroidery that resembles wildflowers scattered across a grassy field, this A-line silhouette is not just comfortable — it's beautifully flattering and endlessly chic.\nProduct Details\nDetail\nSpecification\nStyle\nClassic Sleeveless Pinafore / Jumper Dress\nFit\nFlattering A-Line Silhouette, Free Size\nAvailable Colors\nDusty Mauve, Deep Berry, Teal Green, Chocolate Brown",
+    "variants": [
+      {
+        "id": "89f96835-aa35-4491-a5a8-17ffc46d753d",
+        "size": "Free size",
+        "color": "Dusty Mauve",
+        "price": 799,
+        "stock": 1,
+        "file": "Gemini_Generated_Image_37m71r37m71r37m7_1.png"
+      },
+      {
+        "id": "28b86250-b050-4c29-87d3-730bf83f0aa7",
+        "size": "Free size",
+        "color": "Deep Berry",
+        "price": 799,
+        "stock": 1,
+        "file": "Gemini_Generated_Image_37m71r37m71r37m7.png"
+      },
+      {
+        "id": "feb170a0-8a99-44bf-b26f-f34f4fb87491",
+        "size": "Free size",
+        "color": "Chocolate Brown",
+        "price": 799,
+        "stock": 1,
+        "file": "Gemini_Generated_Image_5gw8w25gw8w25gw8_1.png"
+      },
+      {
+        "id": "60848902-94b8-460f-bf02-a2fc3a674a1f",
+        "size": "Free size",
+        "color": "Teal Green",
+        "price": 799,
+        "stock": 0,
+        "file": "Gemini_Generated_Image_5gw8w25gw8w25gw8.png"
+      }
+    ],
+    "gallery": [
+      "Gemini_Generated_Image_5gw8w25gw8w25gw8.png",
+      "Gemini_Generated_Image_37m71r37m71r37m7.png",
+      "Gemini_Generated_Image_5gw8w25gw8w25gw8_1.png",
+      "Gemini_Generated_Image_37m71r37m71r37m7_1.png"
     ]
   },
   {
@@ -237,24 +632,28 @@
     "type": "Short Kurti",
     "handle": "classic-vertical-stripe-hand-block-cotton-tunic",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "36",
-          "Size": "XL",
-          "Waist": "34",
-          "Length": "27"
-        }
-      ],
+      "rows": [{ "Bust": "36", "Size": "XL", "Waist": "34", "Length": "27" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Effortless Style Meets All-Day Comfort.\nElevate your everyday wardrobe with our Classic Vertical Stripe Tunic. Crafted from 100% premium breathable cotton, this kurti is designed for the modern woman who values both tradition and contemporary style. The vertical stripe pattern creates a flattering, elongated silhouette, making it a perfect choice for office wear, casual outings, or weekend brunches.\nFeaturing a sophisticated Mandarin collar and a functional button-down placket, this tunic offers a tailored yet relaxed fit. The three-quarter sleeves provide a versatile look that transitions perfectly through the seasons.",
     "variants": [
+      {
+        "id": "e1b448f0-a54e-405d-8d02-c9aa647e996d",
+        "size": "xl",
+        "color": "Mustard Gold",
+        "price": 359,
+        "stock": 1,
+        "file": "S02601.jpg"
+      },
+      {
+        "id": "eaa01fa1-765b-4188-badb-1f861e600b1d",
+        "size": "xl",
+        "color": "Soft Pink",
+        "price": 359,
+        "stock": 1,
+        "file": "S02602.jpg"
+      },
       {
         "id": "de01a677-cfb4-4863-b156-8ba4174beca8",
         "size": "xl",
@@ -263,7 +662,136 @@
         "stock": 1,
         "file": "S02603.jpg"
       }
+    ],
+    "gallery": ["S02602.jpg", "S02601.jpg", "S02603.jpg"]
+  },
+  {
+    "id": "9eff6b54-ec5b-42c1-9c26-04def42b5e99",
+    "title": "Women's Textured Knit Open-Front Shrug with Lapel Collar and Decorative Patch",
+    "type": "Shrug",
+    "handle": "womens-textured-knit-open-front-shrug-with-lapel-collar-and-decorative-patch",
+    "size_chart": {
+      "rows": [{ "Bust": "34", "Size": "XL", "Waist": "32", "Length": "19" }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "The finishing touch your outfit has been waiting for. This open-front knitted shrug is the kind of piece that makes everything look more intentional — thrown over a sundress, layered over a fitted tee, or draped across your shoulders for an evening out.\nThe vertical cable-knit texture adds depth and dimension, while the sophisticated lapel collar elevates it beyond a basic layer. A decorative chest patch and a subtle metallic clasp at the hem bring in just the right amount of edge and modernity.\nFabric: Lightweight textured knit\nStyle: Open-front with lapel collar\nDetail: Decorative chest patch + metallic clasp at hem\nSleeves: Full length\nOccasion: Casual, evening, layering essential\nEffortlessly chic. Endlessly versatile. A wardrobe staple you'll reach for again and again.",
+    "variants": [
+      {
+        "id": "ac8ecebb-2615-495d-ac58-ad86b963dc10",
+        "size": "xl",
+        "color": "Deep Plum",
+        "price": 589,
+        "stock": 1,
+        "file": "S02001.jpg"
+      },
+      {
+        "id": "3cb0b3df-34e7-4c1c-92f8-17ab9327267b",
+        "size": "xl",
+        "color": "Warm Brown",
+        "price": 589,
+        "stock": 1,
+        "file": "S02002.jpg"
+      },
+      {
+        "id": "60564944-2508-49e2-a15d-e47f89def0cd",
+        "size": "xl",
+        "color": "Pure White",
+        "price": 589,
+        "stock": 1,
+        "file": "S02003.jpg"
+      }
+    ],
+    "gallery": ["S02003.jpg", "S02002.jpg", "S02001.jpg"]
+  },
+  {
+    "id": "a3ee8f7a-dfc0-4b3d-9803-93f8a4baa428",
+    "title": "Serene Floral Midi Shirt Dress",
+    "type": "Midi Dress",
+    "handle": "serene-floral-midi-shirt-dress",
+    "size_chart": {
+      "rows": [{ "Bust": 40, "Size": "L", "Waist": 36, "Length": 36 }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Effortless elegance meets everyday comfort in this serene floral midi shirt dress. Crafted from breathable fabric, it features a classic collar, button-front closure, and a relaxed silhouette that flatters all body types. The soft floral print brings a touch of nature-inspired sophistication to your wardrobe.\nPerfect for casual outings, office settings, or weekend gatherings, this versatile piece transitions seamlessly from day to night. The midi length offers modest coverage while maintaining a contemporary edge. Layer it with a cardigan or wear it solo for an understated, refined look that embodies minimalist fashion sensibilities.",
+    "variants": [
+      {
+        "id": "2811e8b8-f311-47f9-8ad1-7bdb57c2d45f",
+        "size": "XL",
+        "color": "Off White Brown Floral",
+        "price": 799,
+        "stock": 1,
+        "file": "serene-floral-midi-shirt-dress-product-tag-seiszn-5478079.png"
+      },
+      {
+        "id": "70723e3c-e8d5-408d-be3a-a23af1a81f92",
+        "size": "XL",
+        "color": "Black Floral",
+        "price": 799,
+        "stock": 1,
+        "file": "serene-floral-midi-shirt-dress-product-tag-seiszn-7187767.png"
+      },
+      {
+        "id": "cec1e729-7c8a-4734-bf46-c6a9cedfa5f0",
+        "size": "XL",
+        "color": "Off White Grey Floral",
+        "price": 799,
+        "stock": 0,
+        "file": "serene-floral-midi-shirt-dress-product-tag-seiszn-8483166.png"
+      }
+    ],
+    "gallery": [
+      "serene-floral-midi-shirt-dress-product-tag-seiszn-8483166.png",
+      "serene-floral-midi-shirt-dress-product-tag-seiszn-7187767.png",
+      "serene-floral-midi-shirt-dress-product-tag-seiszn-5478079.png",
+      "serene-floral-midi-shirt-dress-product-tag-seiszn-4417192.png",
+      "serene-floral-midi-shirt-dress-product-tag-seiszn-4840533.png",
+      "serene-floral-midi-shirt-dress-product-tag-seiszn-7328679.png"
     ]
+  },
+  {
+    "id": "a62d5dea-ab2f-4a08-b858-89bf9352a386",
+    "title": "Women's Smocked Ruffle Neck Babydoll Tunic with Bow Detail",
+    "type": "Tunic Top",
+    "handle": "womens-smocked-ruffle-neck-babydoll-tunic-with-bow-detail",
+    "size_chart": null,
+    "description": "Elevate your everyday wardrobe with this charming and feminine babydoll tunic. Crafted from a breathable, textured fabric, this top offers a flattering silhouette that combines comfort with a touch of elegance. The smocked, ruffled square neckline and the delicate front bow add a playful yet sophisticated vintage appeal.\nDesigned with versatility in mind, this tunic features elasticized puff sleeves and a flared, ruffled hemline that pairs perfectly with your favorite denim or leggings. Whether you're heading to a brunch date or a casual office setting, this piece is sure to become a seasonal favorite.",
+    "variants": [
+      {
+        "id": "062e62b5-0ec6-42aa-b7af-cf1b9b61293c",
+        "size": "freesize",
+        "color": "Coffee Brown",
+        "price": 536,
+        "stock": 1,
+        "file": "S01501.jpg"
+      },
+      {
+        "id": "1440b985-c34d-486c-afc7-43d61f700234",
+        "size": "freesize",
+        "color": "Ivory White",
+        "price": 536,
+        "stock": 1,
+        "file": "S01502.jpg"
+      },
+      {
+        "id": "a741fa96-6652-475a-a154-4bebd53a3958",
+        "size": "freesize",
+        "color": "Dusty Rose",
+        "price": 536,
+        "stock": 1,
+        "file": "S01503.jpg"
+      },
+      {
+        "id": "f536786e-1fc0-4889-8b8d-08e37f1aa639",
+        "size": "freesize",
+        "color": "Terracotta",
+        "price": 536,
+        "stock": 1,
+        "file": "S01504.jpg"
+      }
+    ],
+    "gallery": ["S01501.jpg", "S01502.jpg", "S01503.jpg", "S01504.jpg"]
   },
   {
     "id": "ad17efe6-9f99-41db-8beb-8b806fab0624",
@@ -271,24 +799,28 @@
     "type": "Tunic Top",
     "handle": "women-s-floral-print-flare-sleeve-top",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "36",
-          "Size": "XL",
-          "Waist": "34",
-          "Length": "24"
-        }
-      ],
+      "rows": [{ "Bust": "36", "Size": "XL", "Waist": "34", "Length": "24" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Elevate your everyday wardrobe with our Floral Print Flare Sleeve Top, a perfect blend of feminine charm and modern comfort. Crafted from a lightweight, breathable fabric, this top features a delicate leaf-print pattern and a vintage-inspired lace insert running down the center, accented with elegant pearl-style buttons.\nThe fluttering bell sleeves are finished with a dainty crochet lace trim, adding a touch of bohemian flair. Whether you're heading to a casual brunch or a day at the office, this versatile piece pairs effortlessly with white denim or tailored trousers.",
     "variants": [
+      {
+        "id": "1c736a0d-8a3b-4d24-a4bb-3d8511ae9d7f",
+        "size": "xl",
+        "color": "Sage Green",
+        "price": 549,
+        "stock": 1,
+        "file": "S03302.jpg"
+      },
+      {
+        "id": "11959c78-95bd-4429-9c1b-501aaafdccc5",
+        "size": "xl",
+        "color": "Peach Coral",
+        "price": 549,
+        "stock": 1,
+        "file": "S03303.jpg"
+      },
       {
         "id": "00180553-4553-4369-9989-58d452349308",
         "size": "xl",
@@ -297,7 +829,8 @@
         "stock": 1,
         "file": "S03304.jpg"
       }
-    ]
+    ],
+    "gallery": ["S03304.jpg", "S03303.jpg", "S03302.jpg", "S03301.jpg"]
   },
   {
     "id": "aeed00d7-b347-482b-8507-836696e5658a",
@@ -305,24 +838,20 @@
     "type": "Top",
     "handle": "the-artist-s-script-top-lightweight-3-4-sleeve-printed-blouse",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "36",
-          "Size": "XL",
-          "Waist": "32",
-          "Length": "23"
-        }
-      ],
+      "rows": [{ "Bust": "36", "Size": "XL", "Waist": "32", "Length": "23" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Add a touch of contemporary flair to your daily rotation with our Artist's Script Printed Blouse. This top features a unique, artistic print combined with delicate design elements that make it a standout piece for any casual or semi-formal occasion.\nDesigned with a relaxed silhouette, it boasts a classic round neckline and feminine 3/4 length bell sleeves that offer a breezy, comfortable fit. The front of the garment is detailed with soft vertical pleats and a decorative central trim that adds texture and visual interest.",
     "variants": [
+      {
+        "id": "134986fc-0119-4683-b065-9e32a2782e62",
+        "size": "xl",
+        "color": "White Blue Floral",
+        "price": 399,
+        "stock": 1,
+        "file": "S02701.jpg"
+      },
       {
         "id": "24ca1901-82ca-46e5-a019-b08c523a9393",
         "size": "xl",
@@ -330,8 +859,17 @@
         "price": 399,
         "stock": 1,
         "file": "S02702.jpg"
+      },
+      {
+        "id": "c663611b-5344-4907-bf44-c1ac14e78679",
+        "size": "xl",
+        "color": "White Rose",
+        "price": 399,
+        "stock": 1,
+        "file": "S02703.jpg"
       }
-    ]
+    ],
+    "gallery": ["S02701.jpg", "S02702.jpg", "S02703.jpg"]
   },
   {
     "id": "b2fdbe2f-a774-434b-85cb-568c21bcd9a3",
@@ -339,24 +877,28 @@
     "type": "Tunic Top",
     "handle": "women-s-floral-print-tunic-with-mirror-work-embroidery-and-3-4-sleeves",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "32",
-          "Size": "M",
-          "Waist": "30",
-          "Length": "22"
-        }
-      ],
+      "rows": [{ "Bust": "32", "Size": "M", "Waist": "30", "Length": "22" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Some pieces don't just dress you — they tell a story. This ethnic-inspired tunic weaves together the beauty of hand-block floral paisley prints with the artistry of intricate mirror work embroidery, creating a top that feels as special as it looks.\nThe V-shaped mirror and embroidery panel around the neckline catches the light with every movement, while the soft, breathable fabric keeps you comfortable from morning to evening. Whether you're heading to a festive gathering, a casual brunch, or a day at the office, this tunic transitions effortlessly.\nFabric: Breathable, skin-friendly cotton blend\nNeckline: Round neck with optional tie-up tassel detail\nSleeves: 3/4 length for a refined, versatile look\nEmbellishment: V-shaped mirror work & embroidery panel\nHemline: Curved, pairs beautifully with leggings, jeans, or trousers\nFit: Regular, flattering for all-day wear\nA wardrobe essential that honours craft and celebrates femininity.",
     "variants": [
+      {
+        "id": "feddd92a-6c45-47be-b7b5-4e161aef01e7",
+        "size": "m",
+        "color": "Olive Green",
+        "price": 469,
+        "stock": 1,
+        "file": "S01601.jpg"
+      },
+      {
+        "id": "9439ff9b-58c6-4cce-9fbb-d8a86aabdc04",
+        "size": "m",
+        "color": "Mustard Yellow",
+        "price": 469,
+        "stock": 1,
+        "file": "S01602.jpg"
+      },
       {
         "id": "1c888f61-e542-48ce-9f9b-9aa449e34058",
         "size": "m",
@@ -365,7 +907,8 @@
         "stock": 1,
         "file": "S01603.jpg"
       }
-    ]
+    ],
+    "gallery": ["S01601.jpg", "S01602.jpg", "S01603.jpg"]
   },
   {
     "id": "b7a8c1d2-11c7-4feb-800d-628799ee2bb6",
@@ -376,6 +919,22 @@
     "description": "Add a touch of modern sophistication to your casual wardrobe with this stylish short top. Crafted from a lightweight, textured fabric, this top features a unique keyhole neckline with decorative button accents and a classic collar. The subtle high-low hemline and a functional chest pocket with a delicate charm detail make this a versatile piece for both work and weekend wear.",
     "variants": [
       {
+        "id": "db918e6d-10f0-4443-b989-99f6c7289f1c",
+        "size": "xl",
+        "color": "Warm Brown",
+        "price": 552,
+        "stock": 1,
+        "file": "S02801_Brown_Short_top.jpg"
+      },
+      {
+        "id": "f9db4e5e-e67b-4af1-93ea-3eb6d1c119f0",
+        "size": "xl",
+        "color": "Green Polka Print",
+        "price": 552,
+        "stock": 1,
+        "file": "S02802_Green_Short_Top.jpg"
+      },
+      {
         "id": "f79c01ca-0d1a-4542-abcc-dde09e60a63e",
         "size": "xl",
         "color": "Dusty Lavender",
@@ -383,6 +942,11 @@
         "stock": 1,
         "file": "S02803_Purple_Short_Top.jpg"
       }
+    ],
+    "gallery": [
+      "S02801_Brown_Short_top.jpg",
+      "S02802_Green_Short_Top.jpg",
+      "S02803_Purple_Short_Top.jpg"
     ]
   },
   {
@@ -391,24 +955,28 @@
     "type": "Tunic Top",
     "handle": "womens-mandarin-collar-tie-front-peplum-jacket-with-bell-sleeves",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "36",
-          "Size": "XL",
-          "Waist": "32",
-          "Length": "22"
-        }
-      ],
+      "rows": [{ "Bust": "36", "Size": "XL", "Waist": "32", "Length": "22" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "The jacket that does it all. Structured yet soft, casual yet polished — this Mandarin Collar Tie-Front Jacket is the layering piece your wardrobe has been missing.\nA flattering peplum silhouette paired with trendy 3/4 bell sleeves creates a look that's effortlessly feminine. The adjustable front tie lets you customise the fit, while the subtle marble-wash texture and soft, breathable fabric make it as comfortable as it is stylish. Dress it up or down — it transitions seamlessly from a casual day out to an evening gathering.\nCollar: Chic Mandarin stand-up collar\nSleeves: 3/4 bell sleeves with pleated detailing\nClosure: Adjustable front tie for a customisable fit\nFabric: Soft, breathable with a subtle marble-wash texture\nSilhouette: Peplum — flattering and feminine\nOccasion: Casual, office, evening events\nA versatile layer that works every season, every occasion.",
     "variants": [
+      {
+        "id": "9a9a7db3-87f0-4fbd-a0bc-39abd2c7c92a",
+        "size": "xl",
+        "color": "Denim Blue",
+        "price": 429,
+        "stock": 1,
+        "file": "S02401.jpg"
+      },
+      {
+        "id": "879a2eca-4931-41e7-99dc-c4967832b02e",
+        "size": "xl",
+        "color": "Silver Grey",
+        "price": 429,
+        "stock": 1,
+        "file": "S02402.jpg"
+      },
       {
         "id": "90bfab6e-ae14-41e0-a7c6-7017942a4c41",
         "size": "xl",
@@ -417,7 +985,102 @@
         "stock": 1,
         "file": "S02403.jpg"
       }
-    ]
+    ],
+    "gallery": ["S02401.jpg", "S02403.jpg", "S02402.jpg"]
+  },
+  {
+    "id": "cb0da14c-abc8-471e-ab81-c5913196a82b",
+    "title": "Chic Tweed-Style Button-Front Dress with Mandarin Collar & Buckle Belt",
+    "type": "Dress",
+    "handle": "chic-tweed-style-button-front-dress-with-mandarin-collar-buckle-belt",
+    "size_chart": {
+      "rows": [{ "Bust": 34, "Size": "M", "Waist": 32, "Length": 35 }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Step out in timeless style with this Chic Tweed-Style Button-Front Dress with Mandarin Collar & Buckle Belt. Featuring a structured texture and an elegant, modest design, this dress is perfect for professional, semi-formal, or special occasions. The functional full button-front, buckle belt waist detail, and tailored A-line silhouette create a polished, sophisticated look.",
+    "variants": [
+      {
+        "id": "690f84b7-74ed-4024-b5cb-37ee0292272e",
+        "size": null,
+        "color": "Butter Yellow",
+        "price": 659,
+        "stock": 1,
+        "file": "S00901.jpg"
+      },
+      {
+        "id": "278c9ad7-032c-4906-b5d3-5ea2a3179101",
+        "size": null,
+        "color": "Blush Pink",
+        "price": 659,
+        "stock": 1,
+        "file": "S00902.jpg"
+      },
+      {
+        "id": "f5caaeca-babc-4152-b4b0-7744ceed471e",
+        "size": null,
+        "color": "Mint Green",
+        "price": 659,
+        "stock": 1,
+        "file": "S00903.jpg"
+      },
+      {
+        "id": "864068c8-3b0f-4dce-879a-8bd04b7c54e3",
+        "size": null,
+        "color": "Classic Beige",
+        "price": 659,
+        "stock": 1,
+        "file": "S00904.jpg"
+      }
+    ],
+    "gallery": ["S00901.jpg", "S00902.jpg", "S00903.jpg", "S00904.jpg"]
+  },
+  {
+    "id": "d77ab0c9-35cc-4506-8504-d6b25e355b55",
+    "title": "Ribbed Knit V-Neck Mini Dress with Puff & Frill Sleeves",
+    "type": "Mini Dress",
+    "handle": "ribbed-knit-v-neck-mini-dress-with-puff-frill-sleeves",
+    "size_chart": {
+      "rows": [{ "Bust": "34", "Size": "M", "Waist": 32, "Length": 33 }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Achieve instant effortless style with our Ribbed Knit V-Neck Mini Dress with Puff & Frill Sleeves. Perfect for casual outings, weekend wear, or a fun day look, this dress combines comfort with cute detailing. The textured ribbed fabric offers a flattering stretch fit, while the A-line mini skirt provides a playful silhouette.",
+    "variants": [
+      {
+        "id": "8487cf22-0de9-41bf-9310-1c246e1f5cd2",
+        "size": "s",
+        "color": "Ivory Cream",
+        "price": 549,
+        "stock": 1,
+        "file": "S00601.png"
+      },
+      {
+        "id": "74c64b5e-233c-4003-b857-658bd7af3aa5",
+        "size": "s",
+        "color": "Jet Black",
+        "price": 549,
+        "stock": 1,
+        "file": "S00602.png"
+      },
+      {
+        "id": "40a23a79-4a52-44f5-9851-774390dea619",
+        "size": "s",
+        "color": "Olive Green",
+        "price": 549,
+        "stock": 1,
+        "file": "S00603.png"
+      },
+      {
+        "id": "c528834a-9469-4038-838d-4b5f844b3320",
+        "size": "s",
+        "color": "Mint Green",
+        "price": 549,
+        "stock": 1,
+        "file": "S00604.png"
+      }
+    ],
+    "gallery": ["S00601.png", "S00602.png", "S00603.png", "S00604.png"]
   },
   {
     "id": "d8451a4a-887f-4632-ae26-db8c11b724c4",
@@ -425,24 +1088,28 @@
     "type": "Tunic Top",
     "handle": "womens-gingham-checkered-tunic-lace-trimmed-round-neck-top-with-tie-sleeve",
     "size_chart": {
-      "rows": [
-        {
-          "Bust": "34",
-          "Size": "L",
-          "Waist": "32",
-          "Length": "24"
-        }
-      ],
+      "rows": [{ "Bust": "34", "Size": "L", "Waist": "32", "Length": "24" }],
       "unit": "inch",
-      "headers": [
-        "Size",
-        "Bust",
-        "Waist",
-        "Length"
-      ]
+      "headers": ["Size", "Bust", "Waist", "Length"]
     },
     "description": "Classic meets artisanal in this beautifully crafted gingham tunic — a piece that feels both timeless and refreshingly modern.\nThe micro-check gingham pattern brings a refined, polished charm, while the delicate lace embroidery at the neckline and the playful tie-sleeve detail add a handcrafted femininity that sets it apart. Whether you're stepping into a meeting or heading out for a leisurely afternoon, this tunic carries you through every moment with quiet elegance.\nPattern: Timeless gingham micro-check\nNeckline: Flattering round neck with intricate lace embroidery\nSleeves: Tie-sleeve detail for a graceful, adjustable look\nFit: Relaxed silhouette, flattering on all body types\nOccasion: Office, casual outings, evening gatherings\nPair with tailored trousers for a polished look, or with denim for effortless weekend style.",
     "variants": [
+      {
+        "id": "561286b6-7f58-418b-ad48-e2bbe18859c2",
+        "size": "l",
+        "color": "Navy Blue",
+        "price": 379,
+        "stock": 1,
+        "file": "S02201.jpg"
+      },
+      {
+        "id": "2268076c-24f4-419d-a215-0379fccb3ff4",
+        "size": "l",
+        "color": "Soft Peach",
+        "price": 379,
+        "stock": 1,
+        "file": "S02202.jpg"
+      },
       {
         "id": "a7ad1c55-f4d2-4c64-964b-b4ffb679daf9",
         "size": "l",
@@ -451,7 +1118,55 @@
         "stock": 1,
         "file": "S02203.jpg"
       }
-    ]
+    ],
+    "gallery": ["S02201.jpg", "S02202.jpg", "S02203.jpg"]
+  },
+  {
+    "id": "e3d93f6c-81da-45f7-b925-834898ca3734",
+    "title": "Elegant Floral V-Neck Maxi Dress",
+    "type": "Maxi Dress",
+    "handle": "elegant-floral-v-neck-maxi-dress",
+    "size_chart": {
+      "rows": [{ "Bust": 36, "Size": "M", "Waist": 30, "Length": 44 }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Elevate your wardrobe with this stunning Floral V-Neck Maxi Dress. Designed for graceful movement and comfort, this long-sleeve dress features a flattering V-neckline and a flowy silhouette. The vibrant, large-scale rose print adds a touch of romantic elegance, perfect for any occasion from garden parties to evening outings.",
+    "variants": [
+      {
+        "id": "dfaaea22-1cda-4f8d-9eae-d75a9ae84221",
+        "size": "m",
+        "color": "Mustard Rose",
+        "price": 599,
+        "stock": 1,
+        "file": "S00101.jpg"
+      },
+      {
+        "id": "6da1f2e7-664a-4fff-9883-4edd69a42b02",
+        "size": "m",
+        "color": "Deep Pink",
+        "price": 599,
+        "stock": 1,
+        "file": "S00102.jpg"
+      },
+      {
+        "id": "eb8b66d7-3648-47b7-8acc-84d82df29c91",
+        "size": "m",
+        "color": "Ocean Blue",
+        "price": 599,
+        "stock": 1,
+        "file": "S00103.jpg"
+      },
+      {
+        "id": "578c662d-01ab-46e5-bc5a-9fac74e2f159",
+        "size": "m",
+        "color": "Classic Black",
+        "price": 599,
+        "stock": 1,
+        "file": "S00104.jpg"
+      }
+    ],
+    "gallery": ["S00101.jpg", "S00102.jpg", "S00103.jpg", "S00104.jpg"]
   },
   {
     "id": "e6c79355-1d38-441b-88f4-8cccd7c48782",
@@ -469,6 +1184,102 @@
         "stock": 3,
         "file": "S01701.jpg"
       }
+    ],
+    "gallery": ["S01701.jpg"]
+  },
+  {
+    "id": "e884673e-0c83-4e20-8193-8bcb9b419906",
+    "title": "Crop Top and Flowy Maxi Skirt Set",
+    "type": "Co-ord Set",
+    "handle": "crop-top-and-flowy-maxi-skirt-set",
+    "size_chart": {
+      "rows": [
+        { "Bust": "32", "Size": "S", "Waist": "26-30", "Length": "36" },
+        { "Bust": "32-34", "Size": "M", "Waist": "30-34", "Length": "38" },
+        { "Bust": "34-36", "Size": "L", "Waist": "32-36", "Length": "38" }
+      ],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Strike a stylish balance between modern chic and classic elegance with this two-piece ensemble. The set features a flowy, full-length black maxi skirt paired with a sophisticated crop top in a monochrome black and white geometric/dot pattern. The top includes a smart collar, 3/4 sleeves, and a flattering self-tie detail at the front, allowing you to adjust the fit. This versatile outfit is perfect for festive occasions, evening events, or a polished yet comfortable fashion statement",
+    "variants": [
+      {
+        "id": "3727b809-e1b8-49d1-91c9-92e81f0e3c9b",
+        "size": "s",
+        "color": "Classic Black",
+        "price": 629,
+        "stock": 1,
+        "file": null
+      },
+      {
+        "id": "f41e5420-bc1f-49a5-a8de-b77aa7d45430",
+        "size": "m",
+        "color": "Classic Black",
+        "price": 629,
+        "stock": 1,
+        "file": null
+      },
+      {
+        "id": "fe368a11-5b6a-4175-8a37-6e4df9bde121",
+        "size": "l",
+        "color": "Classic Black",
+        "price": 629,
+        "stock": 1,
+        "file": null
+      }
+    ],
+    "gallery": ["S0401.webp", "S0402.webp", "S0403.webp"]
+  },
+  {
+    "id": "ee6cfb83-9941-4625-9a56-963a98f72d47",
+    "title": "Stylish Ribbed Knit V-Neck Kurti Dress",
+    "type": "Kurti Dress",
+    "handle": "stylish-ribbed-knit-v-neck-kurti-dress",
+    "size_chart": {
+      "rows": [{ "Bust": 30, "Size": "S", "Waist": 28, "Length": 35 }],
+      "unit": "inch",
+      "headers": ["Size", "Bust", "Waist", "Length"]
+    },
+    "description": "Elegance Meets Comfort: The Stylish Ribbed Knit V-Neck Kurti Dress\nStep out in style and comfort with our beautiful Ribbed Knit A-Line Kurti Dress, available exclusively at Seiszn. This versatile piece effortlessly blends modern style with timeless elegance, making it perfect for both casual outings and chic office wear. Designed for a truly flattering fit, it's a wardrobe essential that offers both sophistication and ease.\nKurti Highlights\nFeature\nDetails\nNeckline\nV-Neck with ribbed knit texture\nSilhouette\nFlattering A-Line fit\nColors\nDeep Maroon, Charcoal Grey, Sage Green, Forest Green\nOccasion\nCasual wear & office wear",
+    "variants": [
+      {
+        "id": "ecba47f2-43d1-481b-a5a8-6e18faa4640a",
+        "size": "s",
+        "color": "Emerald Green",
+        "price": 549,
+        "stock": 1,
+        "file": "stylish-ribbed-knit-v-neck-kurti-dress-product-tag-seiszn-1686960.jpg"
+      },
+      {
+        "id": "5f5fd96d-828f-4422-b801-6352678094d2",
+        "size": "s",
+        "color": "Deep Burgundy",
+        "price": 549,
+        "stock": 1,
+        "file": "stylish-ribbed-knit-v-neck-kurti-dress-product-tag-seiszn-3910854.jpg"
+      },
+      {
+        "id": "3da0dd7e-8feb-4afe-9749-6c8c00130ed9",
+        "size": "s",
+        "color": "Charcoal Grey",
+        "price": 549,
+        "stock": 1,
+        "file": "stylish-ribbed-knit-v-neck-kurti-dress-product-tag-seiszn-4920794.jpg"
+      },
+      {
+        "id": "b4f4e57c-ec2f-4714-9dbb-e4900764232b",
+        "size": "s",
+        "color": "Sage Green",
+        "price": 549,
+        "stock": 1,
+        "file": "stylish-ribbed-knit-v-neck-kurti-dress-product-tag-seiszn-5839612.jpg"
+      }
+    ],
+    "gallery": [
+      "stylish-ribbed-knit-v-neck-kurti-dress-product-tag-seiszn-1686960.jpg",
+      "stylish-ribbed-knit-v-neck-kurti-dress-product-tag-seiszn-5839612.jpg",
+      "stylish-ribbed-knit-v-neck-kurti-dress-product-tag-seiszn-4920794.jpg",
+      "stylish-ribbed-knit-v-neck-kurti-dress-product-tag-seiszn-3910854.jpg"
     ]
   }
 ]
