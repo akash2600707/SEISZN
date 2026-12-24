@@ -1,0 +1,474 @@
+[
+  {
+    "id": "280c00fe-2c0f-44a6-9efd-81c902770070",
+    "title": "Elegant Solid V-Neck Tunic",
+    "type": "Tunic Top",
+    "handle": "elegant-solid-v-neck-tunic",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36",
+          "Size": "XL",
+          "Waist": "34",
+          "Length": "24"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Elevate your everyday wardrobe with our Elegant Solid V-Neck Tunic. Perfectly balancing professional polish with weekend comfort, this top features a flattering V-neckline and stylish three-quarter sleeves with subtle puff shoulder detailing.\nCrafted from a lightweight, breathable fabric, it's designed to keep you comfortable from your morning meeting to evening coffee dates. The unique \"WOW\" accent patch adds a touch of modern personality to a classic silhouette.",
+    "variants": [
+      {
+        "id": "dc608282-57a2-47d3-95db-b5edda796ad1",
+        "size": "xl",
+        "color": "Pistachio Green",
+        "price": 549,
+        "stock": 1,
+        "file": "S02902.jpg"
+      },
+      {
+        "id": "dbcc24d4-fc19-4019-a04c-6420f1c479d0",
+        "size": "xl",
+        "color": "Deep Plum",
+        "price": 549,
+        "stock": 1,
+        "file": "S02903.jpg"
+      }
+    ]
+  },
+  {
+    "id": "3529509b-8fe6-4224-99d9-00bb1d66a3a3",
+    "title": "Women's Floral & Geometric Print Rayon Tunic Top with 3/4 Sleeves",
+    "type": "Tunic Top",
+    "handle": "womens-floral-geometric-print-rayon-tunic-top-with-3-4-sleeves",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36",
+          "Size": "XL",
+          "Waist": "32",
+          "Length": "22"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Where tradition meets contemporary design — this stunning rayon tunic is crafted for the woman who moves through her day with effortless grace. The rich fusion of hand-inspired floral motifs and bold geometric patterns creates a print that feels both artistic and timeless.\nCut from lightweight, breathable rayon, it drapes beautifully against the body, offering a relaxed yet flattering silhouette. The curved hemline elongates your frame, while the 3/4 sleeves strike the perfect balance between coverage and ease.\nDress it up with block heels and statement earrings, or keep it casual with white sneakers — this tunic adapts to every mood and moment.\nFabric: Lightweight breathable rayon\nSleeves: 3/4 length\nFit: Relaxed, flattering silhouette\nHemline: Curved for a feminine finish\nOccasion: Casual, work-from-home, day outings",
+    "variants": [
+      {
+        "id": "ae64354e-ea25-49e3-83bd-c780db8a5b62",
+        "size": "xl",
+        "color": "Deep Maroon",
+        "price": 549,
+        "stock": 1,
+        "file": "S03201.jpg"
+      }
+    ]
+  },
+  {
+    "id": "446bea9c-9d68-441d-b44b-274888b1079a",
+    "title": "Women’s Short Sleeve Floral Print Top with Tie-Neck",
+    "type": "Top",
+    "handle": "women-s-short-sleeve-floral-print-top-with-tie-neck",
+    "size_chart": null,
+    "description": "Brighten your daily rotation with this charming floral print top, designed for effortless elegance and all-day comfort. This piece features a sophisticated tie-neck collar and structured front pleats that provide a flattering, relaxed silhouette. Accented with a subtle metallic \"LOOK\" logo on the chest, this versatile top is perfect for pairing with trousers for the office or denim for a weekend outing.",
+    "variants": [
+      {
+        "id": "799052c5-e760-423c-b5d9-daf40a02283a",
+        "size": "m",
+        "color": "Pure White",
+        "price": 399,
+        "stock": 1,
+        "file": "S01901.jpg"
+      }
+    ]
+  },
+  {
+    "id": "44e433cf-a4a8-4a16-afaf-4aa0fad9bea2",
+    "title": "Women’s 2-Piece Set: Graphic Star Tank Top with Classic Denim Jacket",
+    "type": "Co-ord Set",
+    "handle": "women-s-2-piece-set-graphic-star-tank-top-with-classic-denim-jacket",
+    "size_chart": null,
+    "description": "Upgrade your casual style with this perfectly paired 2-piece set. This ensemble includes a comfortable sleeveless black tank top featuring a bold metallic star graphic and a classic button-down denim jacket. Designed for versatility, this set offers a complete, layered look that transitions effortlessly from day to night.\nProduct Details\nColor: Black (Top) & Light Wash Blue (Denim Jacket)\nSet Includes: 1x Sleeveless Graphic Top, 1x Long Sleeve Denim Jacket\nOccasion: Perfect for casual outings, weekend travel, or everyday layering.",
+    "variants": [
+      {
+        "id": "f029cc31-815a-47ba-8cfe-cad62addb30a",
+        "size": "xl",
+        "color": null,
+        "price": 696,
+        "stock": 3,
+        "file": "S02501.jpg"
+      }
+    ]
+  },
+  {
+    "id": "553e4a1c-1d90-40dd-a718-f4c37f36fbeb",
+    "title": "Women's Corset-Waist Peplum Graphic Tee – Lace-Up Cinched Waist T-Shirt",
+    "type": "Top",
+    "handle": "womens-corset-waist-peplum-graphic-tee-lace-up-cinched-waist-t-shirt",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36",
+          "Size": "XL",
+          "Waist": "32",
+          "Length": "22"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "This isn't just a t-shirt — it's a statement. The Corset-Waist Peplum Tee takes the ease of everyday basics and transforms them into something bold, feminine, and utterly unforgettable.\nA built-in wide corset-style belt with functional lace-up detailing cinches the waist and flares into a chic peplum hem, creating a silhouette that's equal parts streetwear and high fashion. Wear it tucked, untucked, or belted — every way works.\nStyle: Graphic tee with built-in corset waist & peplum hem\nDetail: Functional lace-up cinched waist for a customisable fit\nSilhouette: Waist-defining with a flared peplum finish\nFabric: Soft, lightweight — comfortable for all-day wear\nOccasion: Casual, street style, evening out\nPair with high-waisted jeans or a mini skirt and let this tee do all the talking.",
+    "variants": [
+      {
+        "id": "80e4f005-0ae2-4032-a434-700242239b8e",
+        "size": "xl",
+        "color": "Classic Black",
+        "price": 399,
+        "stock": 1,
+        "file": "S02303.jpg"
+      }
+    ]
+  },
+  {
+    "id": "5836da02-1b8f-4c59-a949-4092c0e1e74f",
+    "title": "Women's Boho Feather Print Smock Top",
+    "type": "Short Top",
+    "handle": "womens-boho-feather-print-smock-top",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36 -38",
+          "Size": "XL",
+          "Waist": "32",
+          "Length": "24"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Embrace effortless bohemian style with our Feather Print Smock Top. Designed with a flattering square neckline and a pleated empire waist, this blouse creates a beautiful, flowing silhouette that is both comfortable and chic.\nFeaturing a vibrant, multi-colored feather-inspired circular print, this top is accented with a three-button decorative placket and a delicate drawstring at the bust. The 3/4 length sleeves make it an ideal transitional piece for any season.",
+    "variants": [
+      {
+        "id": "52468009-7a73-424a-a729-bd46e5338973",
+        "size": "XXL",
+        "color": "Crimson Red",
+        "price": 489,
+        "stock": 1,
+        "file": "S03001.jpg"
+      }
+    ]
+  },
+  {
+    "id": "5f71085a-10fc-43da-a59d-86e961a7f885",
+    "title": "Women's Printed Short Sleeve Top with Tie-Front Neckline",
+    "type": "Short Top",
+    "handle": "womens-printed-short-sleeve-top-with-tie-front-neckline",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36",
+          "Size": "XL",
+          "Waist": "32",
+          "Length": "22"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Make a statement with our Printed Short Sleeve Top with Tie-Front Neckline, a versatile piece that balances edgy structural details with a relaxed fit. Featuring a unique double-breasted button arrangement and an adjustable tie-front neckline, this top is designed for the modern woman who loves a touch of utility in her fashion.\nThe all-over abstract print adds a contemporary flair, while the slightly puffed short sleeves provide a feminine silhouette that pairs perfectly with denim shorts or high-waisted jeans. Crafted for comfort, this top is an ideal choice for weekend outings, casual meetups, or stylish everyday wear.",
+    "variants": [
+      {
+        "id": "f1758ad9-7e31-44d5-80ea-351784972c23",
+        "size": "xl",
+        "color": "Blush Pink",
+        "price": 459,
+        "stock": 1,
+        "file": "S03103.jpg"
+      }
+    ]
+  },
+  {
+    "id": "8140b62c-d208-441e-8521-afd699223962",
+    "title": "Vertical Striped Three-Quarter Sleeve Top",
+    "type": "Tunic Top",
+    "handle": "vertical-striped-three-quarter-sleeve-top",
+    "size_chart": null,
+    "description": "Infuse your wardrobe with timeless elegance with this sophisticated striped top. Designed with a refined round neckline and a flattering pleated front, this piece is accentuated by a central decorative brooch for a touch of classic charm. The vertical stripes create an elongating, slimming effect, making this top a perfect choice for polished professional attire or elevated casual looks.",
+    "variants": [
+      {
+        "id": "3a3cf698-e64c-4bef-87e0-2b67bddf157d",
+        "size": "m",
+        "color": "Khaki Beige",
+        "price": 449,
+        "stock": 1,
+        "file": "S01801.jpg"
+      }
+    ]
+  },
+  {
+    "id": "90d83a47-f0d6-47b8-9f96-252cec6e3182",
+    "title": "Classic Vertical Stripe Hand-Block Cotton Tunic",
+    "type": "Short Kurti",
+    "handle": "classic-vertical-stripe-hand-block-cotton-tunic",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36",
+          "Size": "XL",
+          "Waist": "34",
+          "Length": "27"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Effortless Style Meets All-Day Comfort.\nElevate your everyday wardrobe with our Classic Vertical Stripe Tunic. Crafted from 100% premium breathable cotton, this kurti is designed for the modern woman who values both tradition and contemporary style. The vertical stripe pattern creates a flattering, elongated silhouette, making it a perfect choice for office wear, casual outings, or weekend brunches.\nFeaturing a sophisticated Mandarin collar and a functional button-down placket, this tunic offers a tailored yet relaxed fit. The three-quarter sleeves provide a versatile look that transitions perfectly through the seasons.",
+    "variants": [
+      {
+        "id": "de01a677-cfb4-4863-b156-8ba4174beca8",
+        "size": "xl",
+        "color": "Fresh Green",
+        "price": 359,
+        "stock": 1,
+        "file": "S02603.jpg"
+      }
+    ]
+  },
+  {
+    "id": "ad17efe6-9f99-41db-8beb-8b806fab0624",
+    "title": "Women’s Floral Print Flare Sleeve Top",
+    "type": "Tunic Top",
+    "handle": "women-s-floral-print-flare-sleeve-top",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36",
+          "Size": "XL",
+          "Waist": "34",
+          "Length": "24"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Elevate your everyday wardrobe with our Floral Print Flare Sleeve Top, a perfect blend of feminine charm and modern comfort. Crafted from a lightweight, breathable fabric, this top features a delicate leaf-print pattern and a vintage-inspired lace insert running down the center, accented with elegant pearl-style buttons.\nThe fluttering bell sleeves are finished with a dainty crochet lace trim, adding a touch of bohemian flair. Whether you're heading to a casual brunch or a day at the office, this versatile piece pairs effortlessly with white denim or tailored trousers.",
+    "variants": [
+      {
+        "id": "00180553-4553-4369-9989-58d452349308",
+        "size": "xl",
+        "color": "Dusty Blue",
+        "price": 549,
+        "stock": 1,
+        "file": "S03304.jpg"
+      }
+    ]
+  },
+  {
+    "id": "aeed00d7-b347-482b-8507-836696e5658a",
+    "title": "The Artist’s Script Top – Lightweight 3/4 Sleeve Printed Blouse",
+    "type": "Top",
+    "handle": "the-artist-s-script-top-lightweight-3-4-sleeve-printed-blouse",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36",
+          "Size": "XL",
+          "Waist": "32",
+          "Length": "23"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Add a touch of contemporary flair to your daily rotation with our Artist's Script Printed Blouse. This top features a unique, artistic print combined with delicate design elements that make it a standout piece for any casual or semi-formal occasion.\nDesigned with a relaxed silhouette, it boasts a classic round neckline and feminine 3/4 length bell sleeves that offer a breezy, comfortable fit. The front of the garment is detailed with soft vertical pleats and a decorative central trim that adds texture and visual interest.",
+    "variants": [
+      {
+        "id": "24ca1901-82ca-46e5-a019-b08c523a9393",
+        "size": "xl",
+        "color": "White & Grey",
+        "price": 399,
+        "stock": 1,
+        "file": "S02702.jpg"
+      }
+    ]
+  },
+  {
+    "id": "b2fdbe2f-a774-434b-85cb-568c21bcd9a3",
+    "title": "Women’s Floral Print Tunic with Mirror Work Embroidery and 3/4 Sleeves",
+    "type": "Tunic Top",
+    "handle": "women-s-floral-print-tunic-with-mirror-work-embroidery-and-3-4-sleeves",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "32",
+          "Size": "M",
+          "Waist": "30",
+          "Length": "22"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Some pieces don't just dress you — they tell a story. This ethnic-inspired tunic weaves together the beauty of hand-block floral paisley prints with the artistry of intricate mirror work embroidery, creating a top that feels as special as it looks.\nThe V-shaped mirror and embroidery panel around the neckline catches the light with every movement, while the soft, breathable fabric keeps you comfortable from morning to evening. Whether you're heading to a festive gathering, a casual brunch, or a day at the office, this tunic transitions effortlessly.\nFabric: Breathable, skin-friendly cotton blend\nNeckline: Round neck with optional tie-up tassel detail\nSleeves: 3/4 length for a refined, versatile look\nEmbellishment: V-shaped mirror work & embroidery panel\nHemline: Curved, pairs beautifully with leggings, jeans, or trousers\nFit: Regular, flattering for all-day wear\nA wardrobe essential that honours craft and celebrates femininity.",
+    "variants": [
+      {
+        "id": "1c888f61-e542-48ce-9f9b-9aa449e34058",
+        "size": "m",
+        "color": "Dusty Brown",
+        "price": 469,
+        "stock": 1,
+        "file": "S01603.jpg"
+      }
+    ]
+  },
+  {
+    "id": "b7a8c1d2-11c7-4feb-800d-628799ee2bb6",
+    "title": "Women’s Three-Quarter Sleeve Keyhole Neck Top",
+    "type": "Short Top",
+    "handle": "women-s-three-quarter-sleeve-keyhole-neck-top",
+    "size_chart": null,
+    "description": "Add a touch of modern sophistication to your casual wardrobe with this stylish short top. Crafted from a lightweight, textured fabric, this top features a unique keyhole neckline with decorative button accents and a classic collar. The subtle high-low hemline and a functional chest pocket with a delicate charm detail make this a versatile piece for both work and weekend wear.",
+    "variants": [
+      {
+        "id": "f79c01ca-0d1a-4542-abcc-dde09e60a63e",
+        "size": "xl",
+        "color": "Dusty Lavender",
+        "price": 552,
+        "stock": 1,
+        "file": "S02803_Purple_Short_Top.jpg"
+      }
+    ]
+  },
+  {
+    "id": "bdb74345-b4bb-4d82-8f5e-8dcc18b1d14a",
+    "title": "Women's Mandarin Collar Tie-Front Peplum Jacket with Bell Sleeves",
+    "type": "Tunic Top",
+    "handle": "womens-mandarin-collar-tie-front-peplum-jacket-with-bell-sleeves",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "36",
+          "Size": "XL",
+          "Waist": "32",
+          "Length": "22"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "The jacket that does it all. Structured yet soft, casual yet polished — this Mandarin Collar Tie-Front Jacket is the layering piece your wardrobe has been missing.\nA flattering peplum silhouette paired with trendy 3/4 bell sleeves creates a look that's effortlessly feminine. The adjustable front tie lets you customise the fit, while the subtle marble-wash texture and soft, breathable fabric make it as comfortable as it is stylish. Dress it up or down — it transitions seamlessly from a casual day out to an evening gathering.\nCollar: Chic Mandarin stand-up collar\nSleeves: 3/4 bell sleeves with pleated detailing\nClosure: Adjustable front tie for a customisable fit\nFabric: Soft, breathable with a subtle marble-wash texture\nSilhouette: Peplum — flattering and feminine\nOccasion: Casual, office, evening events\nA versatile layer that works every season, every occasion.",
+    "variants": [
+      {
+        "id": "90bfab6e-ae14-41e0-a7c6-7017942a4c41",
+        "size": "xl",
+        "color": "Dusty Coral",
+        "price": 429,
+        "stock": 1,
+        "file": "S02403.jpg"
+      }
+    ]
+  },
+  {
+    "id": "d8451a4a-887f-4632-ae26-db8c11b724c4",
+    "title": "Women's Gingham Checkered Tunic – Lace-Trimmed Round Neck Top with Tie-Sleeve",
+    "type": "Tunic Top",
+    "handle": "womens-gingham-checkered-tunic-lace-trimmed-round-neck-top-with-tie-sleeve",
+    "size_chart": {
+      "rows": [
+        {
+          "Bust": "34",
+          "Size": "L",
+          "Waist": "32",
+          "Length": "24"
+        }
+      ],
+      "unit": "inch",
+      "headers": [
+        "Size",
+        "Bust",
+        "Waist",
+        "Length"
+      ]
+    },
+    "description": "Classic meets artisanal in this beautifully crafted gingham tunic — a piece that feels both timeless and refreshingly modern.\nThe micro-check gingham pattern brings a refined, polished charm, while the delicate lace embroidery at the neckline and the playful tie-sleeve detail add a handcrafted femininity that sets it apart. Whether you're stepping into a meeting or heading out for a leisurely afternoon, this tunic carries you through every moment with quiet elegance.\nPattern: Timeless gingham micro-check\nNeckline: Flattering round neck with intricate lace embroidery\nSleeves: Tie-sleeve detail for a graceful, adjustable look\nFit: Relaxed silhouette, flattering on all body types\nOccasion: Office, casual outings, evening gatherings\nPair with tailored trousers for a polished look, or with denim for effortless weekend style.",
+    "variants": [
+      {
+        "id": "a7ad1c55-f4d2-4c64-964b-b4ffb679daf9",
+        "size": "l",
+        "color": "Deep Wine",
+        "price": 379,
+        "stock": 1,
+        "file": "S02203.jpg"
+      }
+    ]
+  },
+  {
+    "id": "e6c79355-1d38-441b-88f4-8cccd7c48782",
+    "title": "Women’s Mandarin Collar Printed Top with Lace Panel and Button Detail",
+    "type": "Top",
+    "handle": "women-s-mandarin-collar-printed-top-with-lace-panel-and-button-detail",
+    "size_chart": null,
+    "description": "Infuse your wardrobe with vintage elegance with this ivory printed top. Featuring a sophisticated mandarin collar and a delicate V-neckline, this piece is elevated by a vertical lace-trim panel and decorative wooden-style buttons. The all-over geometric and floral motif print offers a refined look that transitions perfectly from casual daywear to evening gatherings.\nProduct Details\nColor: Ivory with contrast print.\nSleeve Length: Three-quarter (3/4) sleeves.\nOccasion: Ideal for semi-formal events, office wear, or polished casual outings.",
+    "variants": [
+      {
+        "id": "d60748d1-d008-4fc2-a9fb-511c8c74bf41",
+        "size": "m",
+        "color": "Ivory",
+        "price": 499,
+        "stock": 3,
+        "file": "S01701.jpg"
+      }
+    ]
+  }
+]
