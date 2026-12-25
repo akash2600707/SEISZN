@@ -824,3 +824,28 @@ summary {
     row-gap: 0;
   }
 }
+
+/* Match the official @seiszn.in Instagram profile mark. */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.logo::before {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  background: #000 url("/assets/instagram-logo.jpg") center / cover no-repeat;
+}
+@media (max-width: 760px) {
+  header .logo { gap: 6px; font-size: 23px; letter-spacing: .09em; }
+  header .logo::before { width: 29px; height: 29px; flex-basis: 29px; }
+}
+@media (max-width: 360px) {
+  header .logo { font-size: 19px; gap: 5px; }
+  header .logo::before { width: 24px; height: 24px; flex-basis: 24px; }
+}
