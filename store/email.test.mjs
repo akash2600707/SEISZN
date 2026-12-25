@@ -4,7 +4,9 @@ import { randomBytes } from "node:crypto";
 import { stripTypeScriptTypes } from "node:module";
 import { readFileSync } from "node:fs";
 const env = {
-  IMPROVMX_API_KEY: "fixture",
+  GMAIL_USER: "qa@example.invalid",
+  GMAIL_APP_PASSWORD: "abcd efgh ijkl mnop",
+  SUPABASE_SERVICE_ROLE_KEY: "fixture",
   SEND_EMAIL_HOOK_SECRET: "v1,whsec_" + randomBytes(32).toString("base64"),
   SUPABASE_URL: "https://project.example.invalid",
 };
@@ -18,18 +20,32 @@ globalThis.Deno = {
     handler = fn;
   },
 };
+import nodemailer from "nodemailer";
+nodemailer.createTransport = (options) => {
+  assert.equal(options.host, "smtp.gmail.com");
+  assert.equal(options.port, 465);
+  assert.equal(options.secure, true);
+  assert.equal(options.auth.pass, "abcdefghijklmnop");
+  return {
+    sendMail: async (mail) => {
+      if (status !== 200) throw Error("private provider detail");
+      sent.push(mail);
+      return { accepted: [mail.to], rejected: [] };
+    },
+  };
+};
+let record = null,
+  done = [];
 globalThis.fetch = async (url, init) => {
-  assert.equal(
-    url,
-    "https://api.improvmx.com/v4/domains/seiszn.in/emails/outbound",
-  );
-  assert.equal(init.headers.Authorization, "Basic " + btoa("api:fixture"));
-  assert.equal(init.redirect, "error");
-  sent.push(JSON.parse(init.body));
-  return Response.json(
-    status === 200 ? { id: "mock-id" } : { error: "private provider detail" },
-    { status },
-  );
+  assert.equal(init.headers.apikey, "fixture");
+  if (url.endsWith("mail_claim")) {
+    const current = record;
+    record = null;
+    return Response.json(current);
+  }
+  assert.ok(url.endsWith("mail_finish"));
+  done.push(JSON.parse(init.body));
+  return new Response();
 };
 const code = (f) =>
   stripTypeScriptTypes(
@@ -44,7 +60,15 @@ await import(
         "npm:standardwebhooks@1.0.0",
         import.meta.resolve("standardwebhooks"),
       )
-      .replace("./mail.ts", moduleUrl(code("mail"))),
+      .replace(
+        "./mail.ts",
+        moduleUrl(
+          code("mail").replace(
+            "npm:nodemailer@11.2.0",
+            import.meta.resolve("nodemailer"),
+          ),
+        ),
+      ),
   )
 );
 const hash = "pkce_" + "a".repeat(56),
@@ -106,7 +130,7 @@ for (const [type, email, page] of [
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), {});
   const mail = sent.at(-1);
-  assert.equal(mail.from, "admin");
+  assert.equal(mail.from.address, "support@seiszn.in");
   assert.equal(mail.to, email);
   const url = new URL(mail.text.match(/https:\/\/[^\s]+/)[0]);
   assert.equal(url.origin, env.SUPABASE_URL);
@@ -132,8 +156,49 @@ status = 403;
 let res = await request("signup");
 assert.equal(res.status, 502);
 assert.doesNotMatch(await res.text(), /private provider detail/);
-delete env.IMPROVMX_API_KEY;
+status = 200;
+const ticket = crypto.randomUUID();
+const event = () =>
+  handler(
+    new Request("https://service.invalid/event", {
+      method: "POST",
+      headers: { "x-seiszn-ticket": ticket },
+      body: JSON.stringify({ to: "ignored@example.invalid" }),
+    }),
+  );
+for (const kind of [
+  "welcome",
+  "login",
+  "logout",
+  "password",
+  "cod",
+  "paid",
+  "failed",
+  "cancelled",
+  "expired",
+  "shipped",
+  "delivered",
+]) {
+  record = {
+    kind,
+    no: "SZ1234",
+    total: 438,
+    to: user.email,
+    occurred: new Date().toISOString(),
+  };
+  assert.equal((await event()).status, 200);
+  assert.equal((await event()).status, 401);
+  assert.equal(sent.at(-1).to, user.email);
+  assert.equal(done.at(-1).ok, true);
+  assert.equal(
+    sent.at(-1).from.address,
+    (kind === "welcome"
+      ? "hello"
+      : ["login", "logout", "password"].includes(kind)
+        ? "support"
+        : "orders") + "@seiszn.in",
+  );
+}
+delete env.GMAIL_APP_PASSWORD;
 assert.equal((await request("signup")).status, 503);
-console.log(
-  "Signed auth hook and ImprovMX payload tests passed. No email sent.",
-);
+console.log("PASS Gmail hooks and 11 transactional notices. SMTP mocked.");

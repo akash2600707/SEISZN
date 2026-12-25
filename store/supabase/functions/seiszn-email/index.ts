@@ -1,5 +1,5 @@
 import { Webhook } from "npm:standardwebhooks@1.0.0";
-import { envelope, send } from "./mail.ts";
+import { envelope, send, gmail, notice } from "./mail.ts";
 type EventData = {
   user: { email: string; new_email?: string };
   email_data: Record<string, string>;
@@ -97,12 +97,58 @@ const reject = (status: number) =>
     },
     { status },
   );
+// An opaque, short-lived ticket is handed directly to pg_net after commit.
+// The caller cannot supply an email address, order, URL, or message.
+async function lifecycle(req: Request) {
+  const ticket = req.headers.get("x-seiszn-ticket") || "";
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(
+      ticket,
+    )
+  )
+    return reject(401);
+  const transport = gmail();
+  if (!transport) return reject(503);
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  async function rpc(name: string, body: Record<string, unknown>) {
+    const r = await fetch(
+      Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/seiszn_mail_" + name,
+      {
+        method: "POST",
+        headers: {
+          apikey: service,
+          Authorization: "Bearer " + service,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+    if (!r.ok) throw Error("Mail event unavailable");
+    return name === "claim" ? await r.json() : null;
+  }
+  try {
+    const data = await rpc("claim", { ticket });
+    if (!data) return reject(401);
+    try {
+      await send(transport, notice(data));
+    } catch {
+      await rpc("finish", { ticket, ok: false });
+      return reject(502);
+    }
+    await rpc("finish", { ticket, ok: true });
+    return Response.json({});
+  } catch {
+    return reject(503);
+  }
+}
 Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response(null, { status: 405 });
+  if (new URL(req.url).pathname.endsWith("/event")) return lifecycle(req);
   if (!req.headers.get("webhook-signature")) return reject(401);
   const hook = Deno.env.get("SEND_EMAIL_HOOK_SECRET")?.trim();
-  const key = Deno.env.get("IMPROVMX_API_KEY")?.trim();
-  if (!hook || !key) return reject(503);
+  const transport = gmail();
+  if (!hook || !transport) return reject(503);
   let event: EventData;
   try {
     const raw = await req.text();
@@ -116,7 +162,7 @@ Deno.serve(async (req: Request) => {
   }
   try {
     const batch = messages(event);
-    await Promise.all(batch.map((mail) => send(key, mail)));
+    await Promise.all(batch.map((mail) => send(transport, mail)));
     return Response.json({});
   } catch {
     return reject(502);

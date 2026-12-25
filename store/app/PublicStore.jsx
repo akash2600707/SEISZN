@@ -127,7 +127,11 @@ export default function Store({
   const [cat, C] = useState("All"),
     [slide, S] = useState(0),
     [panel, P] = useState(
-      /^\/account(\/|$)/.test(location.pathname) ? "My account" : "",
+      /^\/account(\/|$)/.test(location.pathname)
+        ? new URLSearchParams(location.search).get("view") === "orders"
+          ? "My orders"
+          : "My account"
+        : "",
     ),
     [selected, V] = useState(null),
     [query, Q] = useState(""),
@@ -213,7 +217,7 @@ export default function Store({
   function open(n) {
     if (
       !n &&
-      panel === "My account" &&
+      (panel === "My account" || panel === "My orders") &&
       location.pathname.startsWith("/account/")
     )
       window.history.replaceState({}, "", "/");
@@ -359,7 +363,9 @@ export default function Store({
   const [method, choose] = useState("COD");
   const { fee, shipping: delivery, total } = charge(subtotal, method === "COD");
   const [review, reviewBag] = useState("");
-  const snapshot = JSON.stringify(items.map((v) => [v.id, bag[v.id], v.price]));
+  const snapshot = JSON.stringify(
+    items.map((v) => [v.id, bag[v.id], v.price, v.size, v.color]),
+  );
   function begin() {
     if (!live || invalid || !count) return;
     choose("COD");
@@ -483,7 +489,7 @@ export default function Store({
     if (result.review) {
       open("My orders");
       N(
-        "Payment needs review. Contact @seiszn.in with your order number. Do not pay again.",
+        "Payment needs review. Email support@seiszn.in with your order number. Do not pay again.",
       );
       return;
     }
@@ -843,22 +849,50 @@ export default function Store({
           Find my fit <ArrowRight />
         </button>
       </section>
-      <footer>
-        <a className="logo" href="/">
-          SEISZN
-        </a>
-        {meesho}
-        <button onClick={() => open("My account")}>My account</button>
-        <a href="/admin/">Admin login</a>
-        <button onClick={() => open("My orders")}>My orders</button>
-        <button onClick={() => open("Shopping guide")}>Shopping guide</button>
-        <a
-          href="https://www.instagram.com/seiszn.in/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <Camera size={18} /> @seiszn.in
-        </a>
+      <footer className="shopfoot">
+        <div className="footlinks">
+          <div>
+            <a className="logo" href="/">
+              SEISZN
+            </a>
+            <p>Small-batch womenswear from Chennai.</p>
+            <a href="mailto:support@seiszn.in">support@seiszn.in</a>
+            <a
+              href="https://www.instagram.com/seiszn.in/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Camera size={16} /> @seiszn.in
+            </a>
+          </div>
+          <div>
+            <h3>Discover</h3>
+            <a href="/about/">About SEISZN</a>
+            <button onClick={() => open("Shopping guide")}>
+              Shopping guide
+            </button>
+            {meesho}
+          </div>
+          <div>
+            <h3>Customer care</h3>
+            <a href="/contact/">Contact us</a>
+            <button onClick={() => open("My account")}>My account</button>
+            <button onClick={() => open("My orders")}>My orders</button>
+          </div>
+          <div>
+            <h3>Policies</h3>
+            <a href="/policies/shipping/">Shipping &amp; delivery</a>
+            <a href="/policies/returns/">
+              Returns, refunds &amp; cancellations
+            </a>
+            <a href="/policies/privacy/">Privacy policy</a>
+            <a href="/policies/terms/">Terms of service</a>
+          </div>
+        </div>
+        <div className="footline">
+          <span>© 2026 SEISZN · Chennai, India</span>
+          <a href="/admin/">Admin login</a>
+        </div>
       </footer>
       {panel && (
         <Sheet key={panel} name={panel} close={() => !pending && open("")}>
@@ -884,6 +918,18 @@ export default function Store({
           {panel === "Menu" && (
             <div className="menu">
               {nav}
+              <a className="carelink" href="/about/">
+                About SEISZN
+              </a>
+              <a className="carelink" href="/contact/">
+                Contact us
+              </a>
+              <a className="carelink" href="/policies/shipping/">
+                Shipping &amp; delivery
+              </a>
+              <a className="carelink" href="/policies/returns/">
+                Returns &amp; refunds
+              </a>
               <button onClick={() => open("My account")}>
                 {who ? "My account" : "Sign in / Register"}
               </button>
@@ -907,8 +953,9 @@ export default function Store({
                 {live
                   ? "₹59 delivery on orders below ₹999. Free delivery from ₹999. Cash on delivery adds ₹30."
                   : "We confirm availability and prices by Instagram message."}{" "}
-                Contact @seiszn.in for delivery coverage, return eligibility and
-                assistance before you order.
+                Read our <a href="/policies/shipping/">shipping policy</a> and{" "}
+                <a href="/policies/returns/">returns &amp; refunds policy</a> or{" "}
+                <a href="/contact/">contact us</a> before you order.
               </p>
               <h3>Your data</h3>
               <p>
@@ -1106,6 +1153,13 @@ export default function Store({
                   Review bag
                 </button>
               )}
+              <p className="caretext">
+                Please check your size and colour. We cover returns for wrong,
+                damaged or defective items.{" "}
+                <a href="/policies/returns/" target="_blank" rel="noopener">
+                  7-day return policy
+                </a>
+              </p>
               <LinkOut v={current} />
               {!!current.extras.length && (
                 <details>
@@ -1188,12 +1242,52 @@ export default function Store({
             ))}
           {panel === "Checkout" && (
             <form onSubmit={submit}>
-              {items.map((v) => (
-                <p key={v.id}>
-                  {bag[v.id]} × {v.title} · {v.color} / {v.size} ·{" "}
-                  {money(bag[v.id] * v.price)}
+              <div className="fitcheck" key={snapshot}>
+                <div className="line">
+                  <b>Check your selection</b>
+                  <button
+                    className="under"
+                    type="button"
+                    onClick={() => open("Shopping bag")}
+                  >
+                    Edit bag
+                  </button>
+                </div>
+                {items.map((v) => (
+                  <div key={v.id} className="fitpiece">
+                    <Garment v={v} />
+                    <div>
+                      <div>
+                        {bag[v.id]} × {v.title}
+                      </div>
+                      <b>
+                        Size {v.size} · {v.color}
+                      </b>
+                      {v.measure && (
+                        <small>
+                          {["Bust", "Waist", "Length"]
+                            .filter((k) => v.measure[k])
+                            .map((k) => k + " " + v.measure[k] + "″")
+                            .join(" · ")}
+                        </small>
+                      )}
+                    </div>
+                    <b>{money(bag[v.id] * v.price)}</b>
+                  </div>
+                ))}
+                <label>
+                  <input type="checkbox" required /> I confirm the size and
+                  colour selected.
+                </label>
+                <p>
+                  7-day returns for wrong, damaged or defective items only. We
+                  cover eligible return shipping. Please record an unpacking
+                  video as proof.{" "}
+                  <a href="/policies/returns/" target="_blank" rel="noopener">
+                    Return details
+                  </a>
                 </p>
-              ))}
+              </div>
               {!who && (
                 <p>
                   Checking out as a guest.{" "}
@@ -1288,8 +1382,27 @@ export default function Store({
               <p>
                 Delivery within India, subject to serviceability. We use your
                 details to confirm and fulfil this order and share them with the
-                relevant payment and delivery providers. Contact @seiszn.in for
-                returns and delivery questions.
+                relevant payment and delivery providers. Review our{" "}
+                <a target="_blank" rel="noopener" href="/policies/shipping/">
+                  shipping
+                </a>
+                ,{" "}
+                <a target="_blank" rel="noopener" href="/policies/returns/">
+                  returns &amp; refunds
+                </a>
+                ,{" "}
+                <a target="_blank" rel="noopener" href="/policies/privacy/">
+                  privacy policy
+                </a>{" "}
+                and{" "}
+                <a target="_blank" rel="noopener" href="/policies/terms/">
+                  terms
+                </a>
+                .{" "}
+                <a target="_blank" rel="noopener" href="/contact/">
+                  Contact us
+                </a>{" "}
+                with questions.
               </p>
               {(!live || invalid || review !== snapshot) && (
                 <p role="alert">
@@ -1334,8 +1447,8 @@ export default function Store({
                   : "Payment confirmed · " + money(receipt.total)}
               </p>
               <p>
-                Save your order number. We’ll use your delivery details to
-                fulfil the order.
+                Save your order number. When it arrives, record a video from the
+                sealed parcel through unpacking in case you need a return.
               </p>
               <button className="solid" onClick={() => open("My orders")}>
                 My orders
@@ -1385,7 +1498,13 @@ export default function Store({
                       {o.courier} · {o.awb}
                     </p>
                   )}
-                  {o.review && <p>Contact @seiszn.in before paying again.</p>}
+                  {o.review && (
+                    <p>
+                      Email{" "}
+                      <a href="mailto:support@seiszn.in">support@seiszn.in</a>{" "}
+                      before paying again.
+                    </p>
+                  )}
                   {o.status === "pending" &&
                     o.method === "Prepaid" &&
                     !o.review && (

@@ -1,5 +1,8 @@
 // Only the verified Auth hook or a trusted server-side order event may construct a message.
+import nodemailer from "npm:nodemailer@11.2.0";
 type Message = {
+  role?: "support" | "hello" | "orders";
+  footer?: string;
   to: string;
   subject: string;
   body: string;
@@ -21,13 +24,15 @@ export function envelope(m: Message) {
     !/^[a-zA-Z0-9._%+'-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,63}$/.test(m.to)
   )
     throw Error("Recipient");
-  const footer = "If you did not request this, you can ignore this email.";
+  const footer =
+    m.footer ?? "If you did not request this, you can ignore this email.";
   const text = [
     "SEISZN",
     m.subject,
     m.body,
     m.url && m.action + "\n" + m.url,
     footer,
+    "SEISZN · Chennai, India · support@seiszn.in",
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -37,28 +42,164 @@ export function envelope(m: Message) {
     <h1 style="font:30px/1.2 Georgia,serif;margin-top:32px">${escape(m.subject)}</h1>
     <p>${escape(m.body)}</p>
     ${m.url && m.action ? `<p style="margin:26px 0"><a href="${escape(m.url)}" style="display:inline-block;padding:13px 22px;background:#702c40;color:white;text-decoration:none;border-radius:6px">${escape(m.action)}</a></p>` : ""}
-    <p style="font-size:13px;color:#706660">${footer}</p></div></body></html>`;
-  return { from: "admin", to: m.to, subject: m.subject, text, html };
+    <p style="font-size:13px;color:#706660">${escape(footer)}</p><p style="font-size:13px;color:#706660">SEISZN · Chennai, India · <a href="mailto:support@seiszn.in" style="color:#702c40">support@seiszn.in</a></p></div></body></html>`;
+
+  const role = m.role || "support";
+  const name = {
+    support: "SEISZN Support",
+    hello: "Hello SEISZN",
+    orders: "SEISZN Orders",
+  }[role];
+  const address = role + "@seiszn.in";
+  return {
+    from: { name, address },
+    replyTo: address,
+    to: m.to,
+    subject: m.subject,
+    text,
+    html,
+  };
 }
-export async function send(key: string, mail: ReturnType<typeof envelope>) {
-  if (!key) throw Error("Missing configuration");
-  const response = await fetch(
-    "https://api.improvmx.com/v4/domains/seiszn.in/emails/outbound",
-    {
-      method: "POST",
-      redirect: "error",
-      signal: AbortSignal.timeout(3900),
-      headers: {
-        Authorization: "Basic " + btoa("api:" + key),
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(mail),
-    },
-  );
-  if (!response.ok) {
-    console.error("ImprovMX send status", response.status);
-    throw Error("Provider rejected email");
-  }
-  const result = await response.json();
-  if (!result?.id) throw Error("No receipt");
+export function gmail() {
+  const user = Deno.env.get("GMAIL_USER")?.trim();
+  const pass = Deno.env.get("GMAIL_APP_PASSWORD")?.replace(/\s/g, "");
+  if (!user || !pass || !/^[a-z0-9]{16}$/i.test(pass)) return null;
+  return nodemailer.createTransport({
+    host: "smtp.gmail.com",
+    port: 465,
+    secure: true,
+    auth: { user, pass },
+    tls: { minVersion: "TLSv1.2", rejectUnauthorized: true },
+    disableFileAccess: true,
+    disableUrlAccess: true,
+    connectionTimeout: 3500,
+    greetingTimeout: 3500,
+    socketTimeout: 5000,
+  });
+}
+export async function send(
+  transport: NonNullable<ReturnType<typeof gmail>>,
+  mail: ReturnType<typeof envelope>,
+) {
+  const result = await transport.sendMail(mail);
+  if (!result.accepted?.length || result.rejected?.length)
+    throw Error("Email not accepted");
+}
+export function notice(data: {
+  kind: string;
+  to: string;
+  no?: string;
+  total?: number;
+  occurred: string;
+}) {
+  const { kind, to, no, total } = data;
+  const time =
+    new Date(data.occurred).toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }) + " IST";
+  if (kind === "welcome")
+    return envelope({
+      to,
+      role: "hello",
+      subject: "Welcome to SEISZN",
+      body: "Your email is verified. Compare the measurements of a favourite top with our pieces using Find my fit. Enjoy free shipping on orders of ₹999 or more. No code needed.",
+      action: "Explore the collection",
+      url: "https://seiszn.in/",
+      footer: "For help choosing a size, reply to this email.",
+    });
+  const security = new Map([
+    ["login", "A new sign-in"],
+    ["logout", "A session ended"],
+    ["password", "Your password changed"],
+  ]);
+  if (security.has(kind))
+    return envelope({
+      to,
+      subject: security.get(kind) + " · SEISZN",
+      body:
+        security.get(kind) +
+        " on your SEISZN account on " +
+        time +
+        ". If this was you, no action is needed.",
+      action: "Review account",
+      url:
+        "https://seiszn.in/" +
+        (to.toLowerCase() === "admin@seiszn.in" ? "admin" : "account") +
+        "/",
+      footer:
+        "If you do not recognise this activity, reset your password using Forgot password and contact support.",
+    });
+  if (
+    !no ||
+    !/^[A-Za-z0-9-]{1,32}$/.test(no) ||
+    !Number.isSafeInteger(total) ||
+    Number(total) <= 0
+  )
+    throw Error("Invalid order");
+  const amount = "₹" + Number(total).toLocaleString("en-IN");
+  const copy = new Map([
+    [
+      "cod",
+      [
+        "Order confirmed",
+        "Pay " + amount + " on delivery. This includes your COD fee.",
+      ],
+    ],
+    [
+      "paid",
+      [
+        "Payment received",
+        "We verified your payment of " + amount + ". Your order is confirmed.",
+      ],
+    ],
+    [
+      "failed",
+      [
+        "Payment attempt failed",
+        "Check My orders before retrying. If your bank shows a debit, please contact us before paying again. Unpaid stock is reserved for 30 minutes from checkout.",
+      ],
+    ],
+    [
+      "cancelled",
+      [
+        "Order cancelled",
+        "Your order has been cancelled. Reply to this email if you need help.",
+      ],
+    ],
+    [
+      "expired",
+      [
+        "Reservation expired",
+        "This unpaid reservation has ended. If you see a debit, contact us before placing a new order.",
+      ],
+    ],
+    [
+      "shipped",
+      [
+        "Order shipped",
+        "Your order has shipped. Check My orders for available tracking details.",
+      ],
+    ],
+    [
+      "delivered",
+      [
+        "Order delivered",
+        "The courier marked your order delivered. Contact us if you did not receive it.",
+      ],
+    ],
+  ]).get(kind);
+  if (!copy) throw Error("Invalid event");
+  return envelope({
+    to,
+    role: "orders",
+    subject: copy[0] + " · " + no,
+    body: copy[1],
+    url: "https://seiszn.in/account/?view=orders",
+    action: "My orders",
+    footer: ["cod", "paid", "shipped", "delivered"].includes(kind)
+      ? "Please record an unpacking video starting with the sealed parcel. Report wrong, damaged or defective items within 7 days. We cover eligible return shipping."
+      : "For help, reply with your order number. Never share an OTP or UPI PIN.",
+  });
 }

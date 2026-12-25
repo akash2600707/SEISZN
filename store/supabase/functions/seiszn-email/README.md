@@ -1,16 +1,17 @@
-# SEISZN email
+# SEISZN transactional mail
 
-The Supabase Send Email Hook handles account verification and resend, password recovery, sign-in links, invites, reauthentication and email changes. A valid Standard Webhooks signature is required. Never put a service role key, an ImprovMX key or a hook secret in the website or repository.
+ImprovMX handles inbound forwarding. Outbound messages use Gmail with the verified Send As aliases on the sending mailbox. Support handles account mail and security notices. Hello handles the one-time welcome. Orders handles checkout, payment and delivery notices. Keep CEO and Shiprocket API credentials or operational addresses out of customer emails. Sales is the public inbox for offer enquiries. There are no bulk campaigns or new discount codes.
 
-## Activation
+## Configuration
 
-1. Verify sending DNS for seiszn.in in ImprovMX and confirm the plan includes the Send API. Make sure admin@seiszn.in receives replies and admin account verification messages.
-2. Store the ImprovMX API key in Supabase Edge Function secrets as `IMPROVMX_API_KEY`. The sender is admin@seiszn.in.
-3. In Supabase Auth URL Configuration set the site URL to https://seiszn.in/ and allow https://seiszn.in/account/ and https://seiszn.in/admin/ as redirect URLs. Keep existing valid redirects.
-4. Deploy with `supabase functions deploy seiszn-email --no-verify-jwt`. The handler verifies the raw signed payload before processing any addresses or tokens.
-5. In Auth Hooks choose Send Email, HTTP and the endpoint `https://kvaayidxazvepfblgpgg.supabase.co/functions/v1/seiszn-email`. Generate a secret. Save the full value including the v1,whsec_ prefix in Edge Function secrets as `SEND_EMAIL_HOOK_SECRET` before enabling the hook. Keep the dashboard hook secret identical.
-6. With a controlled inbox verify sign-up, resend and reset links in the browser that requested them. Confirm actual delivery in ImprovMX. If the provider is unavailable, disable the hook to restore the previous Supabase mailer. Avoid sharing email links, provider logs or raw hook payloads.
+1. Confirm Gmail Send As for support@seiszn.in, hello@seiszn.in and orders@seiszn.in. Check that inbound forwarding works. Store the primary Gmail address as GMAIL_USER and the dedicated Google app password as GMAIL_APP_PASSWORD in Supabase Edge Function secrets. Never save passwords in source or the storefront. Port 465 uses implicit TLS.
+2. Deploy seiszn-email with --no-verify-jwt. The auth route verifies the signed raw Supabase webhook. The event route accepts only one-time private database tickets. Apply the mail events migration. Only new events are considered. It does not import or send to older accounts or orders.
+3. Confirm the Auth URL settings allow https://seiszn.in/account/ and https://seiszn.in/admin/ and set https://seiszn.in/ as the Site URL. Leave other valid redirects intact.
+4. For sign-up and password recovery links, configure Send Email in Supabase Auth Hooks as HTTP with https://kvaayidxazvepfblgpgg.supabase.co/functions/v1/seiszn-email. Generate the signing secret and store the same full value with the v1,whsec_ prefix as SEND_EMAIL_HOOK_SECRET in Edge Function secrets. Only enable the hook once Gmail is configured. Disable the hook to return these links to the previous Supabase sender.
+5. Test with a controlled inbox before relying on delivery. Confirm the actual From and Reply-To addresses as well as spam placement, verification, password reset, sign-in and sign-out. Check the live domain authentication results. A successful SMTP handshake or acceptance is not proof of delivery.
 
-## Local checks
+## Operations
 
-From store run `node email.test.mjs` after installing dependencies. The test stubs fetch, uses session-only signing material and sends no real mail. A provider receipt means acceptance only. Check delivery separately.
+The mail event trigger submits an opaque ticket to pg_net after commit. Delivery attempts do not change the order or block login on provider failure. Session deletion generates a session-ended notification and may include server session revocations. The event handler ignores outdated payment attempts and duplicate claims. An expired or failed event is not automatically resent. Check aggregate counts by kind and state in seiszn_notifications.events, including queued rows older than five minutes. Check function logs for configuration errors. Avoid sharing email links, access credentials or raw hook payloads.
+
+From store, run node email.test.mjs and node notices.test.mjs after installing dev dependencies. These use mocked SMTP, pg_net and an isolated local database. They do not send emails.

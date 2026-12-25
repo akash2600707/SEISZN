@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "nodemailer": "11.2.0",
     "standardwebhooks": "1.0.0"
   }
 }
