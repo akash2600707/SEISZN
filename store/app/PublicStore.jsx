@@ -1,3 +1,5 @@
+import { Login, useLogin } from "./Account";
+import { UserRound, CircleAlert, Clock3 } from "lucide-react";
 import { api, charge } from "../lib/live";
 ("use client");
 import React, { useEffect, useRef, useState } from "react";
@@ -86,7 +88,10 @@ function Sheet({ name, close, children }) {
     <dialog
       ref={ref}
       aria-label={name}
-      onCancel={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
@@ -116,9 +121,14 @@ export default function Store({
   refresh,
   online = false,
 }) {
+  const { who, recover, reset } = useLogin();
+  const [history, setHistory] = useState([]),
+    [loading, load] = useState(false);
   const [cat, C] = useState("All"),
     [slide, S] = useState(0),
-    [panel, P] = useState(""),
+    [panel, P] = useState(
+      /^\/account(\/|$)/.test(location.pathname) ? "My account" : "",
+    ),
     [selected, V] = useState(null),
     [query, Q] = useState(""),
     [size, Z] = useState(""),
@@ -134,6 +144,45 @@ export default function Store({
   const [notice, N] = useState(""),
     [pending, L] = useState(false),
     [receipt, R] = useState(null);
+  const scope = who?.id || "guest";
+  const accountRef = useRef(scope);
+  accountRef.current = scope;
+  useEffect(() => {
+    if (recover) open("My account");
+  }, [recover]);
+  useEffect(() => {
+    let active = true;
+    setHistory([]);
+    load(false);
+    if (!who || panel !== "My orders") return;
+    load(true);
+    api({ action: "history" })
+      .then((r) => {
+        if (active) {
+          const entries = r.orders.map((o) => ({ ...o, owner: who.id }));
+          setHistory(entries);
+          const match = entries.find(
+            (o) => o.id === saved("attempt", {}).order,
+          );
+          if (match) clearAttempt(match);
+        }
+      })
+      .catch(() => {
+        if (active)
+          N("Could not load account orders. Please reopen My orders.");
+      })
+      .finally(() => {
+        if (active) load(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [who?.id, panel]);
+  const mine = past.filter((o) => (o.owner || "guest") === scope);
+  const shown = [
+    ...history.filter((o) => o.owner === scope),
+    ...mine.filter((o) => !history.some((h) => h.id === o.id)),
+  ].sort((a, b) => Date.parse(b.created || 0) - Date.parse(a.created || 0));
   const current = products.find((v) => v.id === selected?.id) || selected;
   const title = slides[slide],
     currentItems = products.filter((v) => v.group === current?.group);
@@ -162,6 +211,12 @@ export default function Store({
     subtotal = items.reduce((a, v) => a + v.price * bag[v.id], 0);
   const invalid = items.some((v) => bag[v.id] > v.stock || !v.ready);
   function open(n) {
+    if (
+      !n &&
+      panel === "My account" &&
+      location.pathname.startsWith("/account/")
+    )
+      window.history.replaceState({}, "", "/");
     N("");
     P(n);
   }
@@ -312,24 +367,224 @@ export default function Store({
     open("Checkout");
   }
   function record(x) {
+    if (scope !== accountRef.current) return;
+    const { publicKey, gateway, ...info } = x;
+    x = { ...info, owner: scope };
+    setHistory((list) => list.map((h) => (h.id === x.id ? x : h)));
     const updated = [
       x,
       ...saved("orders", []).filter((y) => y.id !== x.id),
     ].slice(0, 30);
     D(updated);
   }
-  async function status(o) {
-    try {
-      const update = await api({ action: "status", id: o.id });
-      record({ ...o, ...update });
-      if (update.status === "paid" && saved("attempt", {}).id === o.requestId) {
-        save("attempt", {});
-        B({});
-      }
-      N("Order status updated");
-    } catch {
-      N("Could not retrieve order status.");
+  function finished(x) {
+    return (
+      x.status === "paid" || x.status === "shipped" || x.status === "delivered"
+    );
+  }
+  function clearAttempt(o) {
+    if (scope !== accountRef.current) return;
+    const old = saved("attempt", {});
+    if (old.id !== o.requestId && old.order !== o.id) return;
+    if (
+      (finished(o) || o.method === "COD") &&
+      old.bag === JSON.stringify(saved("bag", {}))
+    )
+      B({});
+    if (
+      finished(o) ||
+      o.method === "COD" ||
+      ["cancelled", "failed"].includes(o.status)
+    )
+      save("attempt", {});
+  }
+  async function loadGateway() {
+    if (window.Razorpay) return;
+    await new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const timeout = setTimeout(
+        () => reject(Error("Razorpay took too long to load. Try again.")),
+        18000,
+      );
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => {
+        clearTimeout(timeout);
+        resolve();
+      };
+      script.onerror = () => {
+        clearTimeout(timeout);
+        reject(Error("Razorpay could not load. Check your connection."));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  async function payNow(o, customer) {
+    if (!o.gateway || !o.publicKey)
+      throw Error("Payment is not ready. Refresh the order before retrying.");
+    await loadGateway();
+    P("");
+    let failure = false;
+    const proof = await new Promise((resolve, reject) => {
+      const razor = new window.Razorpay({
+        key: o.publicKey,
+        order_id: o.gateway,
+        amount: o.total * 100,
+        currency: "INR",
+        name: "SEISZN",
+        theme: { color: "#632536" },
+        retry: { enabled: false },
+        ...(customer
+          ? {
+              prefill: {
+                name: customer.name,
+                contact: customer.phone,
+                email: customer.email,
+              },
+            }
+          : {}),
+        handler: resolve,
+        modal: { ondismiss: () => resolve(null) },
+      });
+      razor.on("payment.failed", () => {
+        failure = true;
+        resolve(null);
+      });
+      razor.open();
+    });
+    if (proof) {
+      try {
+        const receipt = await api({
+          action: "confirm",
+          id: o.id,
+          payment: proof.razorpay_payment_id,
+          signature: proof.razorpay_signature,
+        });
+        if (receipt.status === "paid")
+          return { ...o, status: "paid", failed: false };
+        if (receipt.status === "review") return { ...o, review: true };
+      } catch {}
     }
+    const fresh = await api({ action: "status", id: o.id }).catch(() => ({
+      ...o,
+      waiting: !!proof,
+      failed: failure,
+    }));
+    return {
+      ...o,
+      ...fresh,
+      failed: !finished(fresh) && (failure || fresh.failed),
+      dismissed: !proof && !failure,
+    };
+  }
+  function settle(result, showReceipt) {
+    if (scope !== accountRef.current) return;
+    record(result);
+    clearAttempt(result);
+    if (result.review) {
+      open("My orders");
+      N(
+        "Payment needs review. Contact @seiszn.in with your order number. Do not pay again.",
+      );
+      return;
+    }
+    if (showReceipt && (finished(result) || result.method === "COD")) {
+      R(result);
+      open("Order received");
+      return;
+    }
+    open("My orders");
+    if (finished(result)) N("Payment confirmed.");
+    else if (result.status === "cancelled")
+      N("Reservation expired. Check availability in your bag.");
+    else if (result.waiting)
+      N("Payment is processing. Please do not pay again.");
+    else if (result.failed)
+      N("Payment failed. You can retry this order while it is reserved.");
+    else if (result.dismissed)
+      N("Payment window closed. Your order is still unpaid.");
+    else N("Order status updated.");
+  }
+  async function status(o, retry = false) {
+    if (pending) return;
+    L(true);
+    N("");
+    try {
+      const state = await api({
+        action: retry ? "resume" : "status",
+        id: o.id,
+        requestId: o.requestId,
+      });
+      const updated = { ...o, ...state };
+      if (retry && state.gateway) {
+        settle(await payNow(updated), true);
+      } else settle(updated, retry);
+    } catch (err) {
+      P("My orders");
+      N(err.message || "Could not check payment. Refresh before trying again.");
+    } finally {
+      L(false);
+      refresh();
+    }
+  }
+  // Poll only while the shopper is waiting in order history. A signed webhook
+  // or the server-side provider lookup can complete a delayed confirmation.
+  const watching = shown.find(
+    (o) =>
+      o.method === "Prepaid" &&
+      o.status === "pending" &&
+      !o.review &&
+      !o.failed,
+  );
+  useEffect(() => {
+    if (panel !== "My orders" || !watching || pending || loading) return;
+    let active = true,
+      attempts = 0,
+      running = false;
+    const timer = setInterval(async () => {
+      if (document.hidden || running) return;
+      if (++attempts >= 6) clearInterval(timer);
+      running = true;
+      try {
+        const result = await api({ action: "status", id: watching.id });
+        if (
+          active &&
+          (result.status !== "pending" ||
+            result.failed ||
+            result.review ||
+            !!result.waiting !== !!watching.waiting)
+        ) {
+          settle({ ...watching, ...result }, false);
+          refresh();
+        }
+      } catch {
+      } finally {
+        running = false;
+      }
+    }, 8000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [panel, watching?.id, watching?.waiting, pending, loading, scope]);
+  function displayStatus(o) {
+    if (o.review) return "Needs review";
+    if (o.status === "cancelled")
+      return o.method === "COD" ? "Cancelled" : "Reservation expired";
+    if (o.status !== "pending")
+      return (
+        {
+          paid: "Payment successful",
+          shipped: "Shipped",
+          delivered: "Delivered",
+          failed: "Payment failed",
+        }[o.status] || o.status
+      );
+    if (o.method === "COD") return "Cash on delivery";
+    return o.waiting
+      ? "Confirming payment"
+      : o.failed
+        ? "Payment failed"
+        : "Awaiting payment";
   }
   async function submit(e) {
     e.preventDefault();
@@ -350,85 +605,43 @@ export default function Store({
           await crypto.subtle.digest(
             "SHA-256",
             new TextEncoder().encode(
-              JSON.stringify([lines, customer, method, total]),
+              JSON.stringify([lines, customer, method, total, scope]),
             ),
           ),
         ),
       ).join("-");
       const old = saved("attempt", {});
       const id = old.stamp === stamp ? old.id : crypto.randomUUID();
-      save("attempt", { id, stamp });
-      if (method === "Prepaid" && !window.Razorpay)
-        await new Promise((resolve, reject) => {
-          const script = document.createElement("script");
-          script.src = "https://checkout.razorpay.com/v1/checkout.js";
-          script.onload = resolve;
-          script.onerror = () => reject(Error("Payment gateway unavailable."));
-          document.head.appendChild(script);
-        });
+      const attempt = { id, stamp, bag: JSON.stringify(bag) };
+      save("attempt", attempt);
+      if (method === "Prepaid") await loadGateway();
       const o = await api({
         action: "checkout",
+        signedIn: !!who,
         method,
         customer,
         total,
         items: lines,
         id,
       });
+      save("attempt", { ...attempt, order: o.id });
       const result = {
-        id: o.id,
-        no: o.no,
-        total: o.total,
+        ...o,
         method,
-        status: o.status,
         requestId: id,
+        owner: scope,
+        created: new Date().toISOString(),
       };
       record(result);
-      if (method === "Prepaid" && o.status === "pending") {
-        P("");
-        const proof = await new Promise((resolve, reject) => {
-          const razor = new window.Razorpay({
-            key: o.publicKey,
-            order_id: o.gateway,
-            amount: o.total * 100,
-            currency: "INR",
-            name: "SEISZN",
-            prefill: {
-              name: customer.name,
-              contact: customer.phone,
-              email: customer.email,
-            },
-            handler: resolve,
-            modal: {
-              ondismiss: () =>
-                reject(
-                  Error(
-                    "Payment window closed. Check status before retrying. Unpaid reservations expire after 30 minutes.",
-                  ),
-                ),
-            },
-          });
-          razor.open();
-        });
-        const confirmed = await api({
-          action: "confirm",
-          id: o.id,
-          payment: proof.razorpay_payment_id,
-          signature: proof.razorpay_signature,
-        });
-        if (confirmed.status !== "paid")
-          throw Error(
-            "Payment requires review. Contact @seiszn.in before retrying.",
-          );
-        result.status = "paid";
-        record(result);
-      }
-      R(result);
-      B({});
-      save("attempt", {});
-      open("Order received");
+      settle(
+        method === "Prepaid" && o.status === "pending"
+          ? await payNow(result, customer)
+          : result,
+        true,
+      );
     } catch (err) {
       if (err.reset) save("attempt", {});
-      if (method === "Prepaid") P("My orders");
+      if (method === "Prepaid" && saved("attempt", {}).order) P("My orders");
       N(err.message || "Check your order status before retrying.");
     } finally {
       L(false);
@@ -469,7 +682,7 @@ export default function Store({
             <Search />
           </button>
         </div>
-        <a className="logo" href="./">
+        <a className="logo" href="/">
           SEISZN
         </a>
         <div className="icons">
@@ -479,6 +692,14 @@ export default function Store({
             aria-label="Search"
           >
             <Search />
+          </button>
+          <button
+            aria-label="My account"
+            className="acct"
+            onClick={() => open("My account")}
+          >
+            <UserRound />
+            <span>{who ? "Account" : "Sign in"}</span>
           </button>
           <button aria-label="Wishlist" onClick={() => open("Wishlist")}>
             <Heart />
@@ -623,10 +844,12 @@ export default function Store({
         </button>
       </section>
       <footer>
-        <a className="logo" href="./">
+        <a className="logo" href="/">
           SEISZN
         </a>
         {meesho}
+        <button onClick={() => open("My account")}>My account</button>
+        <a href="/admin/">Admin login</a>
         <button onClick={() => open("My orders")}>My orders</button>
         <button onClick={() => open("Shopping guide")}>Shopping guide</button>
         <a
@@ -639,9 +862,31 @@ export default function Store({
       </footer>
       {panel && (
         <Sheet key={panel} name={panel} close={() => !pending && open("")}>
+          {panel === "My account" && (
+            <>
+              {who === undefined ? (
+                <p>Loading account…</p>
+              ) : (
+                <Login
+                  who={who}
+                  recover={recover}
+                  finish={() => reset(false)}
+                />
+              )}
+              {!recover && (
+                <button className="outline" onClick={() => open("My orders")}>
+                  {who ? "My orders" : "View guest orders"}
+                  <ArrowRight size={16} />
+                </button>
+              )}
+            </>
+          )}
           {panel === "Menu" && (
             <div className="menu">
               {nav}
+              <button onClick={() => open("My account")}>
+                {who ? "My account" : "Sign in / Register"}
+              </button>
               {meesho}
               <button onClick={() => open("My orders")}>My orders</button>
               <button onClick={() => open("Shopping guide")}>
@@ -894,7 +1139,19 @@ export default function Store({
                   <h3>Subtotal</h3>
                   <b>{money(subtotal)}</b>
                 </div>
-                {invalid && <p>Remove unavailable items before checkout.</p>}
+                {invalid && (
+                  <p>
+                    Some pieces are unavailable or reserved. Check your orders
+                    before removing them.
+                  </p>
+                )}
+                {shown.some(
+                  (o) => o.method === "Prepaid" && o.status === "pending",
+                ) && (
+                  <button className="outline" onClick={() => open("My orders")}>
+                    View pending payments <ArrowRight size={16} />
+                  </button>
+                )}
                 {live ? (
                   <>
                     <p>
@@ -937,6 +1194,18 @@ export default function Store({
                   {money(bag[v.id] * v.price)}
                 </p>
               ))}
+              {!who && (
+                <p>
+                  Checking out as a guest.{" "}
+                  <button
+                    type="button"
+                    className="under"
+                    onClick={() => open("My account")}
+                  >
+                    Sign in to save orders
+                  </button>
+                </p>
+              )}
               <h3>Delivery address</h3>
               {[
                 "Name",
@@ -952,6 +1221,7 @@ export default function Store({
                   {k === "Address" ? " (flat, street and area)" : ""}
                   <input
                     name={k.toLowerCase()}
+                    defaultValue={k === "Email" ? who?.email : undefined}
                     required
                     autoComplete={
                       {
@@ -1031,6 +1301,7 @@ export default function Store({
                 className="solid"
                 disabled={
                   pending ||
+                  who === undefined ||
                   !live ||
                   invalid ||
                   !count ||
@@ -1048,7 +1319,12 @@ export default function Store({
           )}
           {panel === "Order received" && receipt && (
             <>
-              <Check />
+              <div className="state green">
+                <Check size={22} />
+                {receipt.method === "COD"
+                  ? "Order placed"
+                  : "Payment successful"}
+              </div>
               <h3>{receipt.no}</h3>
               <p>
                 {receipt.method === "COD"
@@ -1068,23 +1344,93 @@ export default function Store({
           )}
           {panel === "My orders" && (
             <>
-              <p>Orders placed on this device</p>
-              {past.map((o) => (
-                <div key={o.id}>
-                  <h3>{o.no}</h3>
-                  <p>
-                    {money(o.total)} · {o.method} · {o.status} {o.courier}{" "}
-                    {o.awb}
-                  </p>
-                  <button className="under" onClick={() => status(o)}>
+              <p>
+                {who
+                  ? "Orders placed while signed in"
+                  : "Guest orders on this device"}
+              </p>
+              {!who && (
+                <button className="under" onClick={() => open("My account")}>
+                  Sign in for account orders
+                </button>
+              )}
+              {loading && <p role="status">Checking order history…</p>}
+              {shown.map((o) => (
+                <section className="ordercard" key={o.id}>
+                  <div className="line">
+                    <b>{o.no}</b>
+                    <strong>{money(o.total)}</strong>
+                  </div>
+                  <div
+                    className={
+                      "state " +
+                      (o.review || (o.failed && !finished(o))
+                        ? "red"
+                        : finished(o)
+                          ? "green"
+                          : "")
+                    }
+                  >
+                    {finished(o) ? (
+                      <Check size={17} />
+                    ) : o.failed || o.review ? (
+                      <CircleAlert size={17} />
+                    ) : (
+                      <Clock3 size={17} />
+                    )}
+                    {displayStatus(o)}
+                  </div>
+                  {o.courier && (
+                    <p>
+                      {o.courier} · {o.awb}
+                    </p>
+                  )}
+                  {o.review && <p>Contact @seiszn.in before paying again.</p>}
+                  {o.status === "pending" &&
+                    o.method === "Prepaid" &&
+                    !o.review && (
+                      <>
+                        <p>
+                          {o.waiting
+                            ? "Please wait for bank confirmation before retrying."
+                            : "Unpaid items are held for 30 minutes. Retry uses the same order."}
+                        </p>
+                        {online && !o.waiting && (
+                          <button
+                            className="solid"
+                            disabled={pending}
+                            onClick={() => status(o, true)}
+                          >
+                            Retry payment · {money(o.total)}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  <button
+                    className="under"
+                    disabled={pending}
+                    onClick={() => status(o)}
+                  >
                     Refresh status
                   </button>
-                </div>
+                </section>
               ))}
-              {!past.length && <p>No orders on this device yet.</p>}
+              {!shown.length && !loading && <p>No orders yet.</p>}
+              {pending && <p role="status">Checking payment…</p>}
+              <button
+                className="outline"
+                onClick={() => open("Shopping bag")}
+                disabled={pending}
+              >
+                View bag
+              </button>
             </>
           )}
-          {panel !== "Order enquiry" && notice && <p role="alert">{notice}</p>}
+          {panel !== "Order enquiry" && notice && (
+            <p className="info" role="alert">
+              {notice}
+            </p>
+          )}
           {panel === "Order enquiry" && (
             <>
               <p>

@@ -1,9 +1,30 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { api } from "../lib/live";
 import { money } from "../lib/catalog";
+import { Login, useLogin, logout } from "./Account";
 export default function Dispatch() {
-  const [token, T] = useState(""),
-    [list, L] = useState(null),
+  const { who, recover, reset } = useLogin();
+  if (who === undefined)
+    return <main className="authwrap">Loading account…</main>;
+  if (!who || recover)
+    return (
+      <main className="authwrap">
+        <a className="logo" href="/">
+          SEISZN
+        </a>
+        <Login admin recover={recover} finish={() => reset(false)} who={who} />
+        <a href="/" className="under">
+          Back to shop
+        </a>
+      </main>
+    );
+  return <Orders key={who.id} />;
+}
+function Orders() {
+  useEffect(() => {
+    send();
+  }, []);
+  const [list, L] = useState(null),
     [busy, B] = useState(false),
     [note, N] = useState("");
   async function send(action = "list", id, grams) {
@@ -12,10 +33,10 @@ export default function Dispatch() {
     N("");
     try {
       if (action !== "list") {
-        const r = await api({ action, id, token, grams });
+        const r = await api({ action, id, grams });
         if (!r.ok) throw Error("Check order status before trying again.");
       }
-      L(await api({ action: "list", token }));
+      L(await api({ action: "list" }));
       N(
         action === "list"
           ? "Updated"
@@ -24,39 +45,31 @@ export default function Dispatch() {
             : "Cancelled and restocked.",
       );
     } catch (e) {
+      L(null);
       N(e.message);
     } finally {
       B(false);
     }
   }
   return (
-    <main style={{ maxWidth: 880, margin: "auto" }}>
+    <main
+      className="orders-admin"
+      style={{ maxWidth: 880, margin: "auto", padding: "26px 20px" }}
+    >
       <a href="/" className="logo">
         SEISZN
       </a>
       <h2 style={{ marginTop: 30 }}>Orders & dispatch</h2>
       <p role="status">{note}</p>
       {!list ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            send();
-          }}
-        >
-          <label>
-            Admin token
-            <input
-              autoComplete="off"
-              required
-              type="password"
-              value={token}
-              onChange={(e) => T(e.target.value)}
-            />
-          </label>
-          <button className="solid" disabled={busy}>
-            Sign in
+        <div className="line">
+          <button className="outline" disabled={busy} onClick={() => send()}>
+            Try again
           </button>
-        </form>
+          <button className="solid" onClick={() => logout()}>
+            Sign out
+          </button>
+        </div>
       ) : (
         <>
           <div className="line">
@@ -66,7 +79,7 @@ export default function Dispatch() {
             <button
               disabled={busy}
               onClick={() => {
-                T("");
+                logout();
                 L(null);
                 N("");
               }}
@@ -84,7 +97,12 @@ export default function Dispatch() {
             return (
               <details key={o.id}>
                 <summary>
-                  {o.order_no} · {s.method} · {money(o.total)} · {o.status}
+                  {o.order_no} · {s.method} · {money(o.total)} ·{" "}
+                  {s.method === "Prepaid" && o.status === "pending"
+                    ? s.last_failure_at
+                      ? "Payment failed · reserved"
+                      : "Awaiting payment"
+                    : o.status}
                 </summary>
                 <p>
                   {o.customer_name} · {o.phone} · {o.email}

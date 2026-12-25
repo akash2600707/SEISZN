@@ -46,6 +46,15 @@ create function adjust_stock(uuid,int,text,text) returns int language sql as $$u
       "utf8",
     ),
   );
+  await db.exec(
+    "create schema auth;create table auth.users(id uuid primary key);",
+  );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261226000000_account_orders.sql",
+      "utf8",
+    ),
+  );
   const catalog = (await getCatalog(db)).products;
   assert.equal(catalog.length, 102);
   assert.equal(new Set(catalog.map((v) => v.group)).size, 30);
@@ -71,7 +80,21 @@ create function adjust_stock(uuid,int,text,text) returns int language sql as $$u
     return (await db.query("select seiszn_checkout($1,'local') r", [b])).rows[0]
       .r;
   }
+  b.account_id = crypto.randomUUID();
+  await db.query("insert into auth.users values($1)", [b.account_id]);
   const a = await buy();
+  assert.equal(
+    (
+      await db.query("select account_id from seiszn_sales where order_id=$1", [
+        a.id,
+      ])
+    ).rows[0].account_id,
+    b.account_id,
+  );
+  const owner = b.account_id;
+  b.account_id = null;
+  await assert.rejects(buy);
+  b.account_id = owner;
   assert.equal(a.total, 468);
   assert.equal((await buy()).id, a.id);
   b.id = crypto.randomUUID();

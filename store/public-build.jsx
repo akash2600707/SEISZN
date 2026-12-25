@@ -39,5 +39,5 @@ function Live() {
   );
 }
 createRoot(document.getElementById("root")).render(
-  location.pathname.startsWith("/dispatch/") ? <Dispatch /> : <Live />,
+  /^\/(admin|dispatch)(\/|$)/.test(location.pathname) ? <Dispatch /> : <Live />,
 );

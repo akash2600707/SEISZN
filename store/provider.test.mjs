@@ -42,7 +42,31 @@ const payment = {
   currency: "INR",
   status: "captured",
 };
+let account = null,
+  attempts = [],
+  failureWritten = false,
+  requester;
+const session = { "x-seiszn-session": "customer" };
+const adminSession = { "x-seiszn-session": "owner" };
+const requestId = crypto.randomUUID();
 async function fake(url, opts) {
+  if (url.endsWith("/auth/v1/user")) {
+    const role = opts.headers.Authorization.split(" ")[1];
+    return Response.json({
+      id,
+      email:
+        role === "customer" ? "customer@example.invalid" : "admin@seiszn.in",
+      app_metadata: { provider: "email" },
+      email_confirmed_at: role === "unverified" ? null : "today",
+    });
+  }
+  if (url.endsWith("/v1/orders/order_test/payments"))
+    return Response.json({ items: attempts });
+  if (url.includes("seiszn_sales?method=eq.Prepaid")) {
+    failureWritten = true;
+    return Response.json([]);
+  }
+
   const b = opts.body ? JSON.parse(opts.body) : {};
   if (url.endsWith("/auth/login")) return Response.json({ token: "test" });
   if (url.endsWith("/orders/create/adhoc")) {
@@ -53,6 +77,7 @@ async function fake(url, opts) {
     if (claimed) return Response.json([]);
     claimed = true;
   }
+  if (url.endsWith("/rpc/seiszn_checkout")) requester = b.b.account_id;
   if (url.endsWith("/rpc/seiszn_checkout"))
     return Response.json({ id, no: "SZTEST", total: 438, status: "pending" });
   if (url.endsWith("/rpc/seiszn_capture")) {
@@ -65,6 +90,20 @@ async function fake(url, opts) {
     return Response.json({ id: "order_test", amount: b.amount });
   }
   if (url.endsWith("/v1/payments/pay_test")) return Response.json(payment);
+  if (url.includes("/orders?select=id,status,order_no"))
+    return Response.json([
+      {
+        ...order,
+        total: 438,
+        razorpay_order_id: "order_test",
+        seiszn_sales: {
+          account_id: account,
+          request_id: requestId,
+          created_at: new Date().toISOString(),
+          method: "Prepaid",
+        },
+      },
+    ]);
   if (url.includes("/orders?select="))
     return Response.json([
       { ...order, total: 438, razorpay_order_id: "order_test" },
@@ -94,7 +133,7 @@ function fixture(name) {
 const store = fixture("seiszn-store");
 assert.equal((await store({ action: "ship", id, grams: 250 })).status, 403);
 assert.equal(
-  (await store({ action: "ship", id, grams: 250, token })).status,
+  (await store({ action: "ship", id, grams: 250 }, adminSession)).status,
   200,
 );
 assert.equal(parcel.weight, 0.25);
@@ -102,7 +141,7 @@ assert.deepEqual([parcel.length, parcel.breadth, parcel.height], [25, 30, 5]);
 assert.equal(parcel.pickup_location, "seiszn kovur");
 assert.equal(parcel.shipping_charges + parcel.sub_total, 468);
 assert.equal(
-  (await store({ action: "ship", id, grams: 250, token })).status,
+  (await store({ action: "ship", id, grams: 250 }, adminSession)).status,
   409,
 );
 const customer = {
@@ -116,6 +155,7 @@ const customer = {
 };
 const paid = await store({
   action: "checkout",
+  account_id: id,
   id,
   customer,
   method: "Prepaid",
@@ -148,4 +188,52 @@ assert.equal(charge(999, true).total, 1029);
 assert.equal(charge(999, false).total, 999);
 console.log(
   "PASS: mocked Shiprocket order & duplicate protection, Razorpay order, capture & webhook verification, shipping thresholds",
+);
+
+assert.equal(requester, null);
+assert.equal((await store({ action: "list", token })).status, 403);
+assert.equal((await store({ action: "list" }, session)).status, 403);
+assert.equal(
+  (await store({ action: "list" }, { "x-seiszn-session": "unverified" }))
+    .status,
+  401,
+);
+assert.equal((await store({ action: "list" }, adminSession)).status, 200);
+assert.equal((await store({ action: "history" })).status, 401);
+assert.equal((await store({ action: "resume", id })).status, 404);
+const again = { action: "resume", id, requestId };
+assert.equal((await (await store(again)).json()).gateway, "order_test");
+account = crypto.randomUUID();
+assert.equal((await store(again, session)).status, 404);
+assert.equal((await store({ action: "status", id })).status, 404);
+assert.equal(
+  (await (await store({ action: "history" }, session)).json()).orders.length,
+  0,
+);
+account = id;
+assert.equal(
+  (await (await store({ action: "history" }, session)).json()).orders.length,
+  1,
+);
+attempts = [{ ...payment, status: "authorized", captured: false }];
+const waiting = await (await store(again, session)).json();
+assert.equal(waiting.waiting, true);
+assert.equal(waiting.gateway, undefined);
+attempts = [{ ...payment, status: "failed", captured: false }];
+assert.equal(
+  (await (await store(again, session)).json()).gateway,
+  "order_test",
+);
+const failed = {
+  event: "payment.failed",
+  payload: { payment: { entity: attempts[0] } },
+};
+assert.equal(
+  (await hook(failed, { "x-razorpay-signature": sign(JSON.stringify(failed)) }))
+    .status,
+  200,
+);
+assert.ok(failureWritten);
+console.log(
+  "PASS: account ownership, verified administrator only, pending and failed payment retry, failed webhook",
 );
