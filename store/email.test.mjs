@@ -130,7 +130,8 @@ for (const [type, email, page] of [
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), {});
   const mail = sent.at(-1);
-  assert.equal(mail.from.address, "support@seiszn.in");
+  assert.equal(mail.from.address, "Support@seiszn.in");
+  assert.equal(mail.replyTo, mail.from.address);
   assert.equal(mail.to, email);
   const url = new URL(mail.text.match(/https:\/\/[^\s]+/)[0]);
   assert.equal(url.origin, env.SUPABASE_URL);
@@ -195,7 +196,7 @@ for (const kind of [
     (kind === "welcome"
       ? "hello"
       : ["login", "logout", "password"].includes(kind)
-        ? "support"
+        ? "Support"
         : "orders") + "@seiszn.in",
   );
 }

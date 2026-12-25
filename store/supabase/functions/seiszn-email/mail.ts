@@ -50,7 +50,8 @@ export function envelope(m: Message) {
     hello: "Hello SEISZN",
     orders: "SEISZN Orders",
   }[role];
-  const address = role + "@seiszn.in";
+  // Preserve the exact local-part registered in Gmail Send As.
+  const address = (role === "support" ? "Support" : role) + "@seiszn.in";
   return {
     from: { name, address },
     replyTo: address,
