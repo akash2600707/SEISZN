@@ -66,7 +66,7 @@ const pages = {
       ],
       [
         "When to expect your order",
-        "We aim to dispatch within 1–2 working days of order confirmation. Delivery usually takes another 3–7 working days after dispatch. Your PIN code, holidays or courier delays can affect these estimates.",
+        "We aim to dispatch within 1–2 working days of order confirmation. Delivery usually takes another 3–7 working days after dispatch. Enter your PIN code on a product or in your bag for a prepaid estimate. Checkout updates the dates for your payment method. The estimate includes dispatch time and may change with courier availability, parcel weight and holidays.",
       ],
       [
         "Track your parcel",
@@ -126,7 +126,7 @@ const pages = {
       ],
       [
         "Service providers",
-        "Supabase handles authentication, inventory and order records. Razorpay processes online payments. Delivery partners receive the details needed to deliver your parcel. We use Gmail and ImprovMX for email and forwarding. Our hosting and image services receive browser requests needed to display the store.",
+        "Supabase handles authentication, inventory and order records. Razorpay processes online payments. For delivery estimates, we share your PIN code, parcel measurements, estimated weight and payment mode with Shiprocket. Delivery partners receive the details needed to deliver your parcel. We use Gmail and ImprovMX for email and forwarding. Our hosting and image services receive browser requests needed to display the store.",
       ],
       [
         "Messages and retention",
@@ -179,7 +179,7 @@ for (const [path, [title, intro, rows]] of Object.entries(pages)) {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · SEISZN</title><meta name="description" content="${intro}"><link rel="canonical" href="https://seiszn.in${here}">
-<link rel="icon" href="/assets/instagram-logo.jpg"><link rel="stylesheet" href="/edit-v2/style.css?v=ig-logo-20261225"><link rel="stylesheet" href="/edit-v2/care.css"></head>
+<link rel="icon" href="/assets/instagram-logo.jpg"><link rel="stylesheet" href="/edit-v2/style.css?v=ig-logo-20261225"><link rel="stylesheet" href="/edit-v2/care.css?v=delivery"></head>
 <body><div class="note">Free shipping from ₹999 &nbsp; · &nbsp; Across India</div>
 <div class="carebar"><a href="/" class="logo">SEISZN</a><a href="/">Shop collection <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
 <main class="caremain"><div class="carecopy">
@@ -190,7 +190,7 @@ ${rows.map(([heading, body]) => `<section><h2>${heading}</h2><p>${body}</p></sec
 <a class="carecta" href="${path === "about" ? "/" : "mailto:support@seiszn.in"}">${path === "about" ? "Shop the collection" : "Email support"} <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
 </div>
 <aside><div class="eyebrow">Explore SEISZN</div>${links}${orders}</aside></main>
-<div class="carebase"><span>© 2026 SEISZN · Chennai, India</span>${support}</div></body></html>`;
+<footer class="infoPartners"><div class="partners"><div><span>Shipping via</span><img class="partnerMark mark-shiprocket" src="/edit-v2/partners/shiprocket.svg" alt="Shiprocket"></div><div><span>Online payments via</span><img class="partnerMark mark-razorpay" src="/edit-v2/partners/razorpay.svg" alt="Razorpay"></div><span class="paymentMarks">${["UPI","Visa","Mastercard","RuPay"].map(name=>`<img class="partnerMark mark-${name.toLowerCase()}" src="/edit-v2/partners/${name.toLowerCase()}.svg" alt="${name}">`).join("")}</span></div></footer><div class="carebase"><span>© 2026 SEISZN · Chennai, India</span>${support}</div></body></html>`;
   writeFileSync(join(dir, "index.html"), html.replaceAll(" & ", " &amp; "));
 }
 mkdirSync(join(out, "edit-v2"), { recursive: true });

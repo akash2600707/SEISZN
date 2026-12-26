@@ -191,7 +191,7 @@ export function OrderTools({ o, refresh }) {
     </div>
   );
 }
-export function PreviousAddress() {
+export function PreviousAddress({ setPin }) {
   const [busy, set] = useState(false),
     [msg, note] = useState("");
   return (
@@ -215,7 +215,8 @@ export function PreviousAddress() {
             }
             if (form.isConnected) {
               for (const [k, v] of Object.entries(address))
-                if (form.elements.namedItem(k))
+                if (k === "pincode") setPin(String(v || ""));
+                else if (form.elements.namedItem(k))
                   form.elements.namedItem(k).value = v || "";
               note("Check your delivery details before placing the order.");
             }

@@ -68,3 +68,16 @@ export function configureAuth() {
 export function connectAuth(client) {
   authClient = client;
 }
+
+// Public rate quote. Never send a login session, customer name or street address.
+export async function deliveryQuote(pin, cod, units, signal) {
+  const response = await fetch(origin + "/functions/v1/seiszn-delivery", {
+    method: "POST",
+    headers,
+    signal,
+    cache: "no-store",
+    body: JSON.stringify({ pin, cod, units }),
+  });
+  if (!response.ok) throw Error("Quote unavailable");
+  return response.json();
+}

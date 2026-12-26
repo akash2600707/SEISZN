@@ -1,4 +1,5 @@
 "use client";
+import { Estimate, Partners, Mark, Methods } from "./Delivery";
 import { OrderTools, PreviousAddress } from "./OrderTools";
 import { Login, useLogin } from "./Account";
 import { UserRound, CircleAlert, Clock3 } from "lucide-react";
@@ -396,6 +397,10 @@ export default function Store({
     }
   }
   const [method, choose] = useState("COD");
+  const [pin, setPin] = useState("");
+  useEffect(() => {
+    setPin("");
+  }, [scope]);
   const { fee, shipping: delivery, total } = charge(subtotal, method === "COD");
   const [review, reviewBag] = useState("");
   const snapshot = JSON.stringify(
@@ -968,6 +973,7 @@ export default function Store({
             <a href="/policies/terms/">Terms of service</a>
           </div>
         </div>
+        <Partners />
         <div className="footline">
           <span>© 2026 SEISZN · Chennai, India</span>
           <a href="/admin/">Admin login</a>
@@ -1232,6 +1238,9 @@ export default function Store({
                   Review bag
                 </button>
               )}
+              {live && current.ready && !!current.stock && (
+                <Estimate pin={pin} setPin={setPin} />
+              )}
               <p className="caretext">
                 Please check your size and colour. We cover returns for wrong,
                 damaged or defective items.{" "}
@@ -1291,6 +1300,7 @@ export default function Store({
                       Shipping {subtotal >= 999 ? "free" : "₹59"} · ₹30 extra
                       for cash on delivery
                     </p>
+                    <Estimate pin={pin} setPin={setPin} units={count} />
                     <button
                       disabled={invalid || pending}
                       className="solid"
@@ -1380,7 +1390,7 @@ export default function Store({
                 </p>
               )}
               <h3>Delivery address</h3>
-              {who && <PreviousAddress />}
+              {who && <PreviousAddress setPin={setPin} />}
               {[
                 "Name",
                 "Phone",
@@ -1395,6 +1405,16 @@ export default function Store({
                   {k === "Address" ? " (flat, street and area)" : ""}
                   <input
                     name={k.toLowerCase()}
+                    {...(k === "Pincode"
+                      ? {
+                          value: pin,
+                          inputMode: "numeric",
+                          onChange: (e) =>
+                            setPin(
+                              e.target.value.replace(/[^0-9]/g, "").slice(0, 6),
+                            ),
+                        }
+                      : {})}
                     defaultValue={k === "Email" ? who?.email : undefined}
                     required
                     autoComplete={
@@ -1425,23 +1445,33 @@ export default function Store({
                   />
                 </label>
               ))}
+              <Estimate
+                checkout
+                pin={pin}
+                units={count}
+                cod={method === "COD"}
+              />
               <h3>Payment</h3>
-              <label>
+              <label className="payChoice">
                 <input
                   type="radio"
                   checked={method === "COD"}
                   onChange={() => choose("COD")}
                 />{" "}
-                Cash on delivery (+₹30)
+                <span>Cash on delivery (+₹30)</span>
               </label>
               {online && (
-                <label>
+                <label className="payChoice">
                   <input
+                    aria-label="Pay online with Razorpay"
                     type="radio"
                     checked={method === "Prepaid"}
                     onChange={() => choose("Prepaid")}
                   />{" "}
-                  Pay online with Razorpay
+                  <span>
+                    Pay online with <Mark name="Razorpay" />
+                    <Methods />
+                  </span>
                 </label>
               )}
               <div className="line">
