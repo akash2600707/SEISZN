@@ -1,38 +1,42 @@
-/* SEISZN · wine, blush and ivory */
+/* SEISZN · forest green, linen and ivory */
 @media screen {
   body {
-    --wine: #671d38;
-    --merlot: #481329;
-    --petal: #f2c8c3;
-    --blush: #f7e5e1;
-    --ivory: #fff8ef;
-    --silk: #fff2eb;
-    --ink: #361c28;
-    --muted: #694954;
-    --border: #d8b8b8;
+    --forest: #183d32;
+    /* Legacy controls in the base styles inherit the new brand colour. */
+    --wine: var(--forest);
+    --emerald: #245b48;
+    --gold: #b7975b;
+    --pine: #112e26;
+    --oat: #ded4bd;
+    --linen: #eae7dc;
+    --ivory: #f9f5ec;
+    --silk: #f4f1e7;
+    --ink: #242823;
+    --muted: #4f5a51;
+    --border: #b8b9a9;
     color: var(--ink);
-    background: var(--blush);
-    accent-color: var(--wine);
+    background: var(--linen);
+    accent-color: var(--forest);
   }
   ::selection {
-    background: var(--wine);
+    background: var(--forest);
     color: var(--ivory);
   }
   :focus-visible {
-    outline: 2px solid #af4964;
+    outline: 2px solid #36755e;
     outline-offset: 3px;
   }
   p {
     color: var(--muted);
   }
   .note {
-    color: var(--merlot);
-    background: var(--petal);
+    color: var(--pine);
+    background: var(--oat);
     font-weight: 550;
   }
   header,
   .carebar {
-    background: var(--wine);
+    background: var(--forest);
     color: var(--ivory);
     border: none;
   }
@@ -40,64 +44,173 @@
     color: var(--ivory);
   }
   header sup {
-    background: var(--petal);
-    color: var(--merlot);
+    background: var(--oat);
+    color: var(--pine);
     font-weight: 700;
   }
   header :focus-visible,
   .shopfoot :focus-visible,
   .hero :focus-visible,
   .carebar :focus-visible {
-    outline-color: var(--petal);
+    outline-color: var(--oat);
   }
   .logo::before {
-    box-shadow: 0 0 0 1px #e8b8b891;
+    content: none;
   }
+  .brandName {
+    width: 184px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  header .logo {
+    transform: translateX(-50%);
+    width: clamp(148px, 14.5vw, 202px);
+  }
+  header .brandName,
+  .shopfoot .brandName,
+  .carebar .brandName,
+  .ops .wordmark .brandName {
+    filter: brightness(0) invert(96%) sepia(7%) saturate(305%);
+  }
+  .shopfoot .brandName,
+  .carebar .brandName {
+    width: 164px;
+  }
+  .ops .wordmark {
+    display: block;
+    width: 142px;
+  }
+  .ops .navstack :is(button, a) {
+    color: var(--ivory);
+  }
+  .ops .accent {
+    color: var(--emerald);
+  }
+  .slipBrand {
+    display: none;
+  }
+  .loginbox .micro::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background: var(--forest);
+    mask: url("/edit-v2/forest/symbol.webp") center/contain no-repeat;
+  }
+  .loginbox .micro svg {
+    display: none;
+  }
+  .note span,
+  .copy small i {
+    color: #755e2f;
+  }
+  .copy small i {
+    background: var(--gold);
+  }
+  .hero img,
+  .hero:not(.s0) img {
+    width: 100%;
+    object-position: 67% top;
+  }
+  .hero.s2:after {
+    background: linear-gradient(
+      90deg,
+      #211407bd,
+      #21140755 47%,
+      transparent 70%
+    );
+  }
+  .pager {
+    background: #0a231ac7;
+    padding: 5px 6px 5px 18px;
+    border-radius: 40px;
+  }
+  .pager button {
+    background: transparent;
+  }
+  .fitbanner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+    align-items: stretch;
+  }
+  .fitbanner img {
+    height: 100%;
+    min-height: 0;
+    max-height: clamp(360px, 31vw, 520px);
+    object-position: center 50%;
+  }
+  .fitbanner > div {
+    align-self: center;
+    padding: 40px 6vw;
+  }
+  .fitbanner > div > svg {
+    color: var(--emerald);
+  }
+  .fitbanner h2 {
+    text-wrap: balance;
+  }
+  .fitbanner p {
+    line-height: 1.55;
+    max-width: 380px;
+    margin: 16px auto 0;
+  }
+  .fitbanner .solid {
+    margin-bottom: 0;
+  }
+  p.info {
+    background: #e4eadf;
+    color: var(--forest);
+  }
+  .panel .payChoice:has(:checked) {
+    border-color: var(--emerald);
+  }
+
   .hero {
     color: var(--ivory);
   }
   .hero:after {
     background: linear-gradient(
       90deg,
-      #36091f9c,
-      #4e142434 44%,
+      #081e17a6,
+      #0a231739 44%,
       transparent 68%
     );
   }
   .hero.s1 {
-    background: var(--wine);
+    background: var(--forest);
   }
   .hero.s2 {
-    background: var(--merlot);
+    background: var(--pine);
   }
   .hero .light {
     background: var(--ivory);
-    color: var(--merlot);
+    color: var(--pine);
   }
   .hero .light:hover {
-    background: var(--petal);
+    background: var(--oat);
   }
   .copy small {
-    color: #ffe3cf;
+    color: #f6e5b9;
   }
   .heading h2,
   .carecopy h1,
   .carecopy h2,
   .loginbox h3,
   .identity h3 {
-    color: var(--wine);
+    color: var(--forest);
   }
   .tabs button {
     color: var(--muted);
   }
   .tabs .on {
-    color: var(--wine);
+    color: var(--forest);
     border-bottom-width: 2px;
   }
   .filter {
-    background: var(--wine);
+    background: var(--emerald);
     color: var(--ivory);
-    border-color: var(--wine);
+    border-color: var(--forest);
     border-radius: 5px;
   }
   #edit .grid {
@@ -109,23 +222,23 @@
     background: var(--ivory);
     border-radius: 10px;
     box-shadow:
-      0 0 0 1px #65253918,
-      0 3px 10px #51203a06;
+      0 0 0 1px #2436281c,
+      0 3px 10px #24362808;
     padding-bottom: var(--pad);
   }
   .grid .photo {
     border-radius: 10px 10px 0 0;
-    background: #ead4cf;
+    background: #dedccf;
   }
   .photo .heart,
   .quick,
   .big svg {
-    background: #fff8eff5;
-    color: var(--wine);
+    background: #f9f5ecf5;
+    color: var(--forest);
   }
   .photo .liked,
   .quick:hover {
-    background: var(--wine);
+    background: var(--forest);
     color: var(--ivory);
     opacity: 1;
   }
@@ -134,7 +247,7 @@
     stroke: currentColor;
   }
   .photo small {
-    color: var(--merlot);
+    color: var(--pine);
     background: var(--ivory);
     letter-spacing: 0.12em;
   }
@@ -163,7 +276,7 @@
     font-variant-numeric: tabular-nums;
     line-height: 1.35;
     font-weight: 700;
-    color: var(--wine);
+    color: var(--forest);
     margin: 0;
   }
   .grid article p {
@@ -179,34 +292,34 @@
   }
   .fitbanner,
   .empty {
-    background: var(--petal);
-    color: var(--merlot);
+    background: var(--oat);
+    color: var(--pine);
   }
   .fitbanner p,
   .empty p {
-    color: #603143;
+    color: #374d41;
   }
   .solid {
-    background: var(--wine);
+    background: var(--emerald);
     color: var(--ivory);
   }
   .solid:hover:not(:disabled),
   .filter:hover {
-    background: var(--merlot);
+    background: var(--pine);
     opacity: 1;
   }
   .shopfoot,
   .carebase {
-    background: var(--merlot);
+    background: var(--pine);
     color: var(--ivory);
   }
   .shopfoot .footlinks h3,
   .shopfoot .footline,
   .shopfoot .footlinks p {
-    color: #efc6c7;
+    color: #dcd1b5;
   }
   .shopfoot .footline {
-    border-color: #ffdfd23d;
+    border-color: #efddbd42;
   }
   .shopfoot .footline span {
     color: inherit;
@@ -227,13 +340,13 @@
     color: var(--ivory);
   }
   .carecopy p {
-    color: #523340;
+    color: #36483e;
   }
   .carecopy section {
     border-color: var(--border);
   }
   .caremain aside a {
-    color: var(--wine);
+    color: var(--forest);
   }
   dialog,
   .panel,
@@ -242,30 +355,30 @@
     color: var(--ink);
   }
   .panel .bar {
-    background: var(--wine);
+    background: var(--forest);
     color: var(--ivory);
     margin-inline: -30px;
     padding-inline: 30px;
     border: 0;
   }
   .panel .bar :focus-visible {
-    outline-color: var(--petal);
+    outline-color: var(--oat);
   }
   dialog::backdrop {
-    background: #2b0d1c80;
+    background: #0c211b87;
   }
   .panel .chart,
   .fitcheck,
   .choices .picked,
   .panel .payChoice:has(:checked) {
-    background: var(--blush);
+    background: var(--linen);
   }
   .panel .fitcheck,
   .panel .chart {
-    border: 1px solid #e8cbc8;
+    border: 1px solid #c7cabd;
   }
   .panel .big {
-    background: #eedbd4;
+    background: #dddcd2;
   }
   .panel .choices button,
   .ordercard,
@@ -275,37 +388,37 @@
     background: var(--ivory);
   }
   .panel .choices .picked {
-    background: var(--petal);
+    background: var(--oat);
   }
   .panel .pinHeader,
   .panel h3 {
-    color: var(--wine);
+    color: var(--forest);
   }
   .authwrap .loginbox {
     border-radius: 12px;
-    box-shadow: 0 10px 32px #5311240c;
+    box-shadow: 0 10px 32px #132c230d;
   }
   .authwrap > .logo {
-    color: var(--merlot);
+    color: var(--pine);
   }
   .ops {
     --paper: var(--ivory);
-    --ink: #361c28;
-    --dim: #6e505b;
-    --line: #e5cdc7;
+    --ink: #242823;
+    --dim: #505d54;
+    --line: #d1d1c3;
   }
   .ops.shell {
-    background: var(--blush);
+    background: var(--linen);
   }
   .ops aside {
-    background: var(--merlot);
+    background: var(--pine);
   }
   .ops .metrics button:first-child {
-    background: var(--wine);
+    background: var(--forest);
   }
   .ops .opstop h1,
   .ops h2 {
-    color: var(--wine);
+    color: var(--forest);
   }
   .ops .secondary,
   .ops dialog,
@@ -319,17 +432,43 @@
   }
 }
 @media screen and (max-width: 760px) {
-  .hero:after {
+  header .logo {
+    width: clamp(105px, calc(100vw - 252px), 152px);
+  }
+  .carebar .brandName {
+    width: 132px;
+  }
+  .hero img,
+  .hero:not(.s0) img {
+    object-position: 76% top;
+  }
+  .hero.s1 img {
+    object-position: 79% top;
+  }
+  .hero.s2 img {
+    object-position: 83% top;
+  }
+  .fitbanner {
+    grid-template-columns: 1fr;
+  }
+  .fitbanner img {
+    height: clamp(175px, 58vw, 320px);
+  }
+  .fitbanner > div {
+    padding: 32px 20px 40px;
+  }
+  .hero:after,
+  .hero.s2:after {
     background: linear-gradient(
       0deg,
-      #310717cb,
-      #350d2366 57%,
+      #071e18df,
+      #0b1d1877 57%,
       transparent 82%
     );
   }
   .hero .copy h1,
   .hero .copy small {
-    text-shadow: 0 1px 6px #2a0a1a70;
+    text-shadow: 0 1px 6px #071d16a1;
   }
   #edit .grid {
     gap: 18px 12px;
@@ -361,5 +500,17 @@
   .shopfoot .partners,
   .infoPartners .partners {
     padding: 16px 12px;
+  }
+}
+
+@media print {
+  .ops dialog[open] .slipBrand {
+    display: block;
+    width: 136px;
+    height: auto;
+    margin-bottom: 8px;
+  }
+  .ops .drawerbar::before {
+    content: "Packing slip";
   }
 }
