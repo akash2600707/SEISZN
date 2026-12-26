@@ -23,7 +23,8 @@ const pay =
     "RAZORPAY_KEY_SECRET",
     "RAZORPAY_WEBHOOK_SECRET",
   );
-const ship = configured("SHIPROCKET_EMAIL", "SHIPROCKET_PASSWORD");
+const shipEmail = env("SHIPROCKET_EMAIL").trim() || "shiprocketapi@seiszn.in";
+const ship = configured("SHIPROCKET_PASSWORD");
 const bytes = new TextEncoder();
 async function signature(secret: string, payload: string, sig: string) {
   if (!secret || !/^([a-f0-9]{2}){32}$/i.test(sig)) return false;
@@ -86,7 +87,7 @@ async function razor(path: string, b?: Data) {
   if (!r.ok) throw Error("provider");
   return r.json();
 }
-const pickupName = env("SHIPROCKET_PICKUP").trim() || "seiszn kovur";
+const pickupName = env("SHIPROCKET_PICKUP").trim() || "home";
 async function courier(path: string, b?: Data, token = "") {
   const r = await fetch("https://apiv2.shiprocket.in/v1/external/" + path, {
     method: b ? "POST" : "GET",
@@ -104,13 +105,12 @@ async function courier(path: string, b?: Data, token = "") {
 async function shiprocketConnection() {
   if (!ship)
     return {
-      error:
-        "Save SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD in Supabase Edge Function Secrets.",
+      error: "Save SHIPROCKET_PASSWORD in Supabase Edge Function Secrets.",
     };
   let token: string;
   try {
     const auth = await courier("auth/login", {
-      email: env("SHIPROCKET_EMAIL").trim(),
+      email: shipEmail,
       password: env("SHIPROCKET_PASSWORD"),
     });
     if (!auth || typeof auth.token !== "string" || !auth.token) throw Error();

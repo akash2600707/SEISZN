@@ -236,16 +236,17 @@ function ShippingCheck({ pickup, configured }) {
   return (
     <section className="opsbox">
       <h2>Shiprocket</h2>
-      <p>{pickup || "seiszn kovur"} · 25 × 30 × 5 cm</p>
+      <p>{pickup || "home"} · 25 × 30 × 5 cm</p>
       {!configured && (
         <p>
-          Save SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD in Supabase Edge
-          Function Secrets. Use a dedicated API user.
+          Save SHIPROCKET_PASSWORD in Supabase Edge Function Secrets. Use the
+          dedicated API user’s password.
         </p>
       )}
       <p>
         Check the API login and pickup nickname without creating an order. Enter
-        packed weight at dispatch.
+        packed weight at dispatch. Complete domestic KYC in Shiprocket before
+        shipping.
       </p>
       <button className="secondary" disabled={running} onClick={check}>
         {running ? "Checking…" : "Test Shiprocket"}

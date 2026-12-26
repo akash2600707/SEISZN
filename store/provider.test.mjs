@@ -9,7 +9,6 @@ const settings = {
   SEISZN_ADMIN_TOKEN: token,
   SUPABASE_URL: "https://local.invalid",
   SUPABASE_SERVICE_ROLE_KEY: key,
-  SHIPROCKET_EMAIL: "api@example.invalid",
   SHIPROCKET_PASSWORD: key,
   RAZORPAY_KEY_ID: "rzp_live_fixture",
   RAZORPAY_KEY_SECRET: key,
@@ -31,7 +30,7 @@ const order = {
   ],
 };
 const sign = (s) => createHmac("sha256", key).update(s).digest("hex");
-let pickup = "seiszn kovur";
+let pickup = "home";
 let parcel,
   confirmed = 0,
   claimed = false;
@@ -80,7 +79,10 @@ async function fake(url, opts) {
   if (url.endsWith("/rpc/seiszn_access"))
     return Response.json(revoked ? null : { owner: true, mfa, strong: false });
   const b = opts.body ? JSON.parse(opts.body) : {};
-  if (url.endsWith("/auth/login")) return Response.json({ token: "test" });
+  if (url.endsWith("/auth/login")) {
+    assert.equal(b.email, "shiprocketapi@seiszn.in");
+    return Response.json({ token: "test" });
+  }
   if (url.endsWith("/settings/company/pickup")) {
     assert.equal(opts.method, "GET");
     assert.equal(opts.headers.authorization, "Bearer test");
@@ -167,7 +169,7 @@ assert.equal(
 );
 assert.equal(parcel, undefined);
 assert.equal(claimed, false);
-pickup = "seiszn kovur";
+pickup = "home";
 console.log(
   "PASS admin-only Shiprocket check, no secrets returned, wrong pickup blocks submission",
 );
@@ -178,7 +180,7 @@ assert.equal(
 );
 assert.equal(parcel.weight, 0.25);
 assert.deepEqual([parcel.length, parcel.breadth, parcel.height], [25, 30, 5]);
-assert.equal(parcel.pickup_location, "seiszn kovur");
+assert.equal(parcel.pickup_location, "home");
 assert.equal(parcel.shipping_charges + parcel.sub_total, 468);
 assert.equal(
   (await store({ action: "ship", id, grams: 250 }, adminSession)).status,
