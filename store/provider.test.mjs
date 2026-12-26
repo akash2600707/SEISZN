@@ -31,6 +31,7 @@ const order = {
   ],
 };
 const sign = (s) => createHmac("sha256", key).update(s).digest("hex");
+let pickup = "seiszn kovur";
 let parcel,
   confirmed = 0,
   claimed = false;
@@ -80,6 +81,17 @@ async function fake(url, opts) {
     return Response.json(revoked ? null : { owner: true, mfa, strong: false });
   const b = opts.body ? JSON.parse(opts.body) : {};
   if (url.endsWith("/auth/login")) return Response.json({ token: "test" });
+  if (url.endsWith("/settings/company/pickup")) {
+    assert.equal(opts.method, "GET");
+    assert.equal(opts.headers.authorization, "Bearer test");
+    return Response.json({
+      data: {
+        shipping_address: [
+          { pickup_location: pickup, status: 1, is_address_verified: 1 },
+        ],
+      },
+    });
+  }
   if (url.endsWith("/orders/create/adhoc")) {
     parcel = b;
     return Response.json({ order_id: 123, shipment_id: 124 });
@@ -142,6 +154,23 @@ function fixture(name) {
     );
 }
 const store = fixture("seiszn-store");
+assert.equal((await store({ action: "shipCheck" })).status, 403);
+assert.deepEqual(
+  await (await store({ action: "shipCheck" }, adminSession)).json(),
+  { ok: true, pickup },
+);
+pickup = "Other location";
+assert.equal((await store({ action: "shipCheck" }, adminSession)).status, 409);
+assert.equal(
+  (await store({ action: "ship", id, grams: 250 }, adminSession)).status,
+  409,
+);
+assert.equal(parcel, undefined);
+assert.equal(claimed, false);
+pickup = "seiszn kovur";
+console.log(
+  "PASS admin-only Shiprocket check, no secrets returned, wrong pickup blocks submission",
+);
 assert.equal((await store({ action: "ship", id, grams: 250 })).status, 403);
 assert.equal(
   (await store({ action: "ship", id, grams: 250 }, adminSession)).status,

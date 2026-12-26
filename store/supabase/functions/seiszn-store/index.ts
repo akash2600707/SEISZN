@@ -86,9 +86,11 @@ async function razor(path: string, b?: Data) {
   if (!r.ok) throw Error("provider");
   return r.json();
 }
-async function courier(path: string, b: Data, token = "") {
+const pickupName = env("SHIPROCKET_PICKUP").trim() || "seiszn kovur";
+async function courier(path: string, b?: Data, token = "") {
   const r = await fetch("https://apiv2.shiprocket.in/v1/external/" + path, {
-    method: "POST",
+    method: b ? "POST" : "GET",
+    redirect: "error",
     headers: {
       "content-type": "application/json",
       ...(token ? { authorization: "Bearer " + token } : {}),
@@ -98,6 +100,67 @@ async function courier(path: string, b: Data, token = "") {
   });
   if (!r.ok) throw Error("courier");
   return r.json();
+}
+async function shiprocketConnection() {
+  if (!ship)
+    return {
+      error:
+        "Save SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD in Supabase Edge Function Secrets.",
+    };
+  let token: string;
+  try {
+    const auth = await courier("auth/login", {
+      email: env("SHIPROCKET_EMAIL").trim(),
+      password: env("SHIPROCKET_PASSWORD"),
+    });
+    if (!auth || typeof auth.token !== "string" || !auth.token) throw Error();
+    token = auth.token;
+  } catch {
+    return {
+      error:
+        "Could not sign in to Shiprocket. Check the API user credentials and retry.",
+    };
+  }
+  try {
+    const result = await courier("settings/company/pickup", undefined, token);
+    const rows =
+      result?.data?.shipping_address ??
+      result?.data?.pickup_locations ??
+      result?.data;
+    if (!Array.isArray(rows)) throw Error();
+    const normalize = (name: string) =>
+      name.trim().toLowerCase().replace(/\s+/g, " ");
+    const hits = rows.filter(
+      (p: Data) =>
+        typeof p?.pickup_location === "string" &&
+        normalize(p.pickup_location) === normalize(pickupName),
+    );
+    if (hits.length !== 1)
+      return {
+        error:
+          "Check the pickup nickname in Shiprocket. Expected one location matching “" +
+          pickupName +
+          "”.",
+      };
+    const pickup = hits[0];
+    const disabled = (v: unknown) =>
+      [0, "0", false, "inactive", "disabled"].includes(v as any);
+    if (
+      disabled(pickup.status) ||
+      disabled(pickup.is_active) ||
+      disabled(pickup.is_address_verified)
+    )
+      return {
+        error:
+          "Activate and verify the pickup address in Shiprocket before dispatch.",
+      };
+    return { token, location: pickup.pickup_location as string };
+  } catch {
+    return {
+      error:
+        "Signed in, but could not read pickup locations. Check Shiprocket API access and retry.",
+    };
+  }
 }
 async function identify(token: string) {
   const r = await fetch(env("SUPABASE_URL") + "/auth/v1/user", {
@@ -291,6 +354,11 @@ function validChange(b: Data) {
 async function admin(b: Data, user: Data) {
   const select =
     "select=id,order_no,status,customer_name,phone,email,address,city,state,pincode,subtotal,shipping,total,created_at,shiprocket_order_id,shiprocket_shipment_id,awb,courier,paid_at,ship_error,order_items(variant_id,product_title,color,size,price,qty),seiszn_sales!inner(method,fulfillment,payment_alert,last_failure_at,cod_fee,admin_note,case_kind,case_at,case_state,case_reply,refund_ref,sent_at,delivered_at,selection_at)";
+  if (b.action === "shipCheck") {
+    const check = await shiprocketConnection();
+    if (!check.token) return json({ error: check.error }, 409);
+    return json({ ok: true, pickup: check.location });
+  }
   if (b.action === "list") {
     const offset =
       Number.isSafeInteger(b.offset) && b.offset > 0 && b.offset < 100000
@@ -318,6 +386,7 @@ async function admin(b: Data, user: Data) {
       orders,
       more: rows.length > 100,
       ship,
+      pickup: pickupName,
       pay,
       mfa: user.mfa,
       mail: configured("GMAIL_USER", "GMAIL_APP_PASSWORD"),
@@ -381,11 +450,8 @@ async function admin(b: Data, user: Data) {
     o.status !== (sale.method === "COD" ? "pending" : "paid")
   )
     return json({ error: "Order unavailable" }, 409);
-  const auth = await courier("auth/login", {
-    email: env("SHIPROCKET_EMAIL"),
-    password: env("SHIPROCKET_PASSWORD"),
-  });
-  if (!auth.token) throw Error("courier");
+  const auth = await shiprocketConnection();
+  if (!auth.token) return json({ error: auth.error }, 409);
   const claim = "seiszn_sales?order_id=eq." + b.id;
   if (
     !(
@@ -415,7 +481,7 @@ async function admin(b: Data, user: Data) {
           .toISOString()
           .slice(0, 16)
           .replace("T", " "),
-        pickup_location: env("SHIPROCKET_PICKUP") || "seiszn kovur",
+        pickup_location: auth.location,
         billing_customer_name: o.customer_name.split(" ")[0],
         billing_last_name: o.customer_name.split(" ").slice(1).join(" "),
         billing_address: o.address,
@@ -502,6 +568,7 @@ Deno.serve(async (req) => {
         "stockroom",
         "activity",
         "ship",
+        "shipCheck",
         ...operations,
       ].includes(b.action)
     ) {

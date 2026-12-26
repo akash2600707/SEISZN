@@ -213,6 +213,47 @@ export default function Dispatch() {
     );
   return <Console key={who.id} />;
 }
+function ShippingCheck({ pickup, configured }) {
+  const [running, setRunning] = useState(false),
+    [message, setMessage] = useState("");
+  async function check() {
+    if (running) return;
+    setRunning(true);
+    setMessage("");
+    try {
+      const result = await api({ action: "shipCheck" });
+      setMessage(
+        result.ok
+          ? "Connected · Pickup found at " + result.pickup
+          : "Refresh and try again.",
+      );
+    } catch (e) {
+      setMessage(e.message);
+    } finally {
+      setRunning(false);
+    }
+  }
+  return (
+    <section className="opsbox">
+      <h2>Shiprocket</h2>
+      <p>{pickup || "seiszn kovur"} · 25 × 30 × 5 cm</p>
+      {!configured && (
+        <p>
+          Save SHIPROCKET_EMAIL and SHIPROCKET_PASSWORD in Supabase Edge
+          Function Secrets. Use a dedicated API user.
+        </p>
+      )}
+      <p>
+        Check the API login and pickup nickname without creating an order. Enter
+        packed weight at dispatch.
+      </p>
+      <button className="secondary" disabled={running} onClick={check}>
+        {running ? "Checking…" : "Test Shiprocket"}
+      </button>
+      {message && <p role="status">{message}</p>}
+    </section>
+  );
+}
 function Console() {
   const [data, D] = useState(null),
     [page, P] = useState("Overview"),
@@ -788,6 +829,7 @@ function Console() {
                 Sign out everywhere
               </button>
             </section>
+            <ShippingCheck pickup={data.pickup} configured={data.ship} />
             <section className="opsbox">
               <h2>Connections</h2>
               {[
