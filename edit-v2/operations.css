@@ -1,0 +1,564 @@
+.ops {
+  --ink: #301f22;
+  --dim: #73686a;
+  --line: #e8e1dd;
+  --paper: white;
+  color: var(--ink);
+  font-family: DM, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: #f8f6f2;
+}
+.ops * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ops aside {
+  background: #411d2b;
+  padding: 36px 18px;
+  color: #fef5ee;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+}
+.ops .wordmark {
+  font-weight: 650;
+  letter-spacing: 0.22em;
+  font-size: 25px;
+  margin: 0 12px 48px;
+}
+.ops .navstack {
+  display: grid;
+  gap: 5px;
+}
+.ops .navstack button,
+.ops .navstack a {
+  padding: 13px 14px;
+  color: #ecdde3;
+  border-radius: 9px;
+  gap: 13px;
+  font-weight: 500;
+}
+.ops .navstack a {
+  border-top: 1px solid #ffffff2b;
+  margin-top: 30px;
+  border-radius: 0;
+  padding-top: 20px;
+}
+.ops .navstack span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.ops .navstack .chosen,
+.ops .navstack button:hover {
+  background: #ffffff1c;
+  color: white;
+  opacity: 1;
+}
+.ops .toggle {
+  display: none;
+}
+.ops main {
+  width: 100%;
+  max-width: 1350px;
+  margin: 0 auto;
+  padding: 44px clamp(20px, 4.4vw, 72px) 84px;
+}
+.ops h1 {
+  font-size: clamp(44px, 5vw, 70px);
+  margin: 10px 0 0;
+  line-height: 1;
+}
+.ops h2 {
+  font-size: 32px;
+  letter-spacing: -0.025em;
+  margin: 0 0 8px;
+}
+.ops h3 {
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.ops small {
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--dim);
+  font-size: 12px;
+  font-weight: 400;
+  display: block;
+  line-height: 1.55;
+  margin-top: 4px;
+}
+.ops b {
+  font-weight: 600;
+}
+.ops .opstop,
+.ops .subbar,
+.ops .sumrow,
+.ops .drawerbar,
+.ops .toolbar,
+.ops .finder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.ops .opstop > div > small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  color: var(--wine);
+}
+.ops .subbar {
+  font-size: 12px;
+  color: var(--dim);
+  margin: 12px 0 25px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ops .primary,
+.ops .secondary,
+.ops .danger,
+.ops .accent,
+.ops .adminGate button {
+  padding: 11px 16px;
+  min-height: 42px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  justify-content: center;
+}
+.ops .primary {
+  color: #fff;
+  background: var(--wine);
+}
+.ops .secondary {
+  border: 1px solid #dcd3cc;
+  background: white;
+}
+.ops .danger,
+.ops .accent {
+  color: #7c243b;
+  justify-content: flex-start;
+  padding-left: 0;
+}
+.ops .danger {
+  color: #a12727;
+}
+.ops :is(a, button, input, textarea, select):focus-visible,
+.custTools :focus-visible {
+  outline: 3px solid #c58147;
+  outline-offset: 3px;
+}
+.ops .metrics,
+.ops .board,
+.ops .fieldpair {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.ops .metrics button,
+.ops .board section,
+.ops .opsbox,
+.ops .rowset,
+.adminGate {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.ops .metrics button {
+  display: grid;
+  gap: 8px;
+  padding: 20px 18px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.ops .metrics svg {
+  color: var(--wine);
+  margin-bottom: 8px;
+}
+.ops .metrics b {
+  font-size: clamp(21px, 2.5vw, 32px);
+  line-height: 1.12;
+  color: var(--ink);
+  letter-spacing: -0.04em;
+}
+.ops .metrics button:first-child {
+  background: #632536;
+  color: #f6eae3;
+}
+.ops .metrics button:first-child :is(svg, b) {
+  color: white;
+}
+.ops .board {
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 20px 0 30px;
+}
+.ops .board section,
+.ops .opsbox {
+  padding: 24px;
+}
+.ops .opsbox {
+  margin-bottom: 20px;
+}
+.ops .sumrow {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  font-size: 14px;
+}
+.ops .sumrow b {
+  flex-shrink: 0;
+}
+.ops .board small,
+.ops .opsbox small {
+  margin-top: 16px;
+}
+.ops .rowset {
+  overflow: hidden;
+  margin-top: 12px;
+}
+.ops .rowset > button,
+.ops .logrow {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1.3fr 0.85fr minmax(90px, 0.85fr) 16px;
+  padding: 17px 20px;
+  gap: 14px;
+}
+.ops .rowset > * + * {
+  border-top: 1px solid var(--line);
+}
+.ops .rowset button:hover {
+  background: #fcf4ee;
+  opacity: 1;
+}
+.ops .rowset .varrow {
+  grid-template-columns: 48px 1fr 0.4fr minmax(88px, 0.3fr) 16px;
+}
+.ops .varrow img {
+  height: 58px;
+  border-radius: 6px;
+  background: #f5eeea;
+}
+.ops .logrow {
+  grid-template-columns: minmax(90px, 1fr) 4fr;
+}
+.ops .badge {
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 4px 9px;
+  width: fit-content;
+  display: inline-block;
+}
+.badge.warm,
+.casebox {
+  color: #714315;
+  background: #fcf1df;
+}
+.badge.good,
+.ops .notice {
+  background: #e3f3e8;
+  color: #21523d;
+}
+.badge.quiet {
+  background: #f1efee;
+  color: #5d5354;
+}
+.badge.bad {
+  color: #8d273d;
+  background: #fae6e8;
+}
+.ops .nothing {
+  text-align: center;
+  padding: 32px 12px;
+}
+.ops .toolbar {
+  margin: 15px 0;
+}
+.ops .finder {
+  flex: 1;
+  background: white;
+  gap: 8px;
+  padding: 0 13px;
+  border: 1px solid #dcd3cc;
+  border-radius: 9px;
+}
+.ops .finder input {
+  border: none;
+  padding: 13px 2px;
+  margin: 0;
+  font-size: 14px;
+}
+.ops .toolbar select {
+  width: 160px;
+  margin: 0;
+  font-size: 14px;
+}
+.ops input:not([type="checkbox"]),
+.ops textarea,
+.ops select {
+  border-radius: 8px;
+  font-family: inherit;
+}
+.ops label {
+  font-weight: 550;
+  font-size: 13px;
+}
+.ops textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  font-size: 15px;
+  resize: vertical;
+}
+.ops .fieldpair {
+  grid-template-columns: repeat(2, 1fr);
+  margin: 12px 0;
+}
+.ops .fieldpair label {
+  margin: 0;
+}
+.ops dialog {
+  max-width: 100%;
+  width: min(530px, 100%);
+  padding: 0 26px 36px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  background: #fffcf9;
+}
+.ops .drawerbar {
+  padding: 22px 0 12px;
+  position: sticky;
+  top: 0;
+  background: #fffcf9;
+  z-index: 3;
+  border-bottom: 1px solid var(--line);
+}
+.ops .drawerbar button {
+  padding: 6px;
+}
+.ops .preview {
+  height: 130px;
+  object-fit: contain;
+}
+.ops .receipt,
+.ops .noPrint form,
+.ops .address {
+  margin-bottom: 24px;
+}
+.ops .notice,
+.casebox {
+  padding: 15px;
+  border-radius: 9px;
+  margin: 18px 0;
+}
+.ops .err {
+  position: sticky;
+  bottom: 0;
+}
+.ops hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 26px 0;
+}
+.adminGate {
+  max-width: 430px;
+  width: 92%;
+  margin: 8vh auto;
+  padding: 26px;
+}
+.adminGate > button,
+.mfaSetup {
+  margin: 20px 0;
+}
+.mfaSetup img {
+  width: 192px;
+  height: 192px;
+  object-fit: contain;
+  max-width: 100%;
+}
+.custTools {
+  margin-bottom: 14px;
+}
+.custTools small {
+  color: #6d625d;
+}
+.custTools ol {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  margin: 16px 0;
+  padding: 0;
+}
+.custTools li {
+  flex: 1;
+  color: #796e68;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 0;
+  border-top: 3px solid #e8e3dd;
+  font-size: 12px;
+}
+.custTools li.reached {
+  border-color: #396a51;
+  color: #255035;
+}
+.custTools summary {
+  font-size: 14px;
+  padding: 13px 0;
+}
+.custTools a.under {
+  font-size: 13px;
+  color: var(--wine);
+  margin-top: 12px;
+}
+.custTools .casebox {
+  font-size: 13px;
+}
+@media (max-width: 1020px) {
+  .shell {
+    grid-template-columns: 1fr;
+    display: block;
+  }
+  .ops aside {
+    position: sticky;
+    height: auto;
+    z-index: 5;
+    padding: 14px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    max-height: 100dvh;
+  }
+  .ops .wordmark {
+    font-size: 22px;
+    margin: 0;
+  }
+  .ops .navstack {
+    display: none;
+    width: 100%;
+  }
+  .ops .expanded .navstack {
+    display: grid;
+    padding-top: 18px;
+  }
+  .ops .navstack a {
+    margin-top: 5px;
+  }
+  .ops .toggle {
+    display: flex;
+    color: white;
+  }
+  .ops main {
+    padding-top: 26px;
+  }
+}
+@media (max-width: 740px) {
+  .ops .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .ops .metrics button,
+  .ops .board section,
+  .ops .opsbox {
+    padding: 16px;
+  }
+  .ops .board {
+    grid-template-columns: 1fr;
+  }
+  .ops .opstop {
+    gap: 8px;
+  }
+  .ops .opstop h2 {
+    font-size: 27px;
+  }
+  .ops .toolbar {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ops .toolbar select {
+    width: 100%;
+  }
+  .ops .rowset > button,
+  .ops .rowset .varrow {
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+    gap: 9px;
+    padding: 14px;
+  }
+  .ops .rowset .varrow {
+    grid-template-columns: 40px 1fr auto;
+  }
+  .ops .varrow .badge {
+    grid-column: 2;
+  }
+  .ops .rowset button > svg:last-child {
+    display: none;
+  }
+  .ops .opstop .primary,
+  .ops .opstop .secondary {
+    padding: 10px 12px;
+  }
+  .ops .subbar {
+    display: grid;
+  }
+  .ops dialog {
+    padding: 0 17px 34px;
+  }
+}
+@media print {
+  body:has(.ops dialog[open]) {
+    overflow: visible !important;
+    background: white;
+  }
+  .ops :is(aside, main, button, .noPrint, .err) {
+    display: none !important;
+  }
+  .ops dialog[open] {
+    position: static !important;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    background: white;
+    box-shadow: none;
+  }
+  .ops dialog::backdrop {
+    background: white;
+  }
+  .ops .drawerbar {
+    position: static;
+  }
+  .ops .drawerbar::before {
+    content: "SEISZN · Packing slip";
+    font-weight: 700;
+  }
+}
+
+.ops .contactGroup summary {
+  padding: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 1px solid #eee7e5;
+  overflow-wrap: anywhere;
+}
+.ops .contactGroup[open] {
+  background: #faf6f3;
+}
