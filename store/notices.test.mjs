@@ -68,44 +68,47 @@ update orders set status='paid',razorpay_payment_id='fixture' where order_no='SZ
   await db.exec(
     readFileSync("supabase/migrations/20261226161000_order_alerts.sql", "utf8"),
   );
+  await db.exec(
+    readFileSync("supabase/migrations/20261226164000_customer_only_order_mail.sql", "utf8"),
+  );
   const jobs = async () =>
     Number((await run("select count(*) n from net.jobs"))[0].n);
   assert.equal(await jobs(), rows.length);
-  const id = crypto.randomUUID();
+  let id = crypto.randomUUID();
   await run(
     "insert into orders(id,order_no,status,email,total) values($1,'SZ125','pending','buyer@example.invalid',468)",
     id,
   );
-  async function pair(kind) {
+  async function customerNotice(kind) {
     const tickets = await run(
       "select id,kind from seiszn_notifications.events where source_id=$1 and state='queued'",
       id,
     );
     assert.deepEqual(
       tickets.map((t) => t.kind).sort(),
-      [kind, "admin_" + kind].sort(),
+      [kind],
     );
     for (const t of tickets) {
       const claim = async () =>
         (await run("select seiszn_mail_claim($1) e", t.id))[0].e;
       const e = await claim();
       assert.equal(e.kind, kind);
-      assert.equal(e.admin, t.kind.startsWith("admin_"));
-      assert.equal(e.to, e.admin ? "admin@seiszn.in" : "buyer@example.invalid");
+      assert.equal(e.admin, false);
+      assert.equal(e.to, "buyer@example.invalid");
       if (kind === "refund") assert.equal(e.total, 421);
-      await run("select seiszn_mail_finish($1,$2)", t.id, e.admin);
+      await run("select seiszn_mail_finish($1,$2)", t.id, true);
       assert.equal(await claim(), null);
     }
   }
   await run("insert into seiszn_sales(order_id,method) values($1,'COD')", id);
-  await pair("cod");
+  await customerNotice("cod");
   const step = async (state, kind) => {
     await run(
       "update seiszn_sales set case_state=$2 where order_id=$1",
       id,
       state,
     );
-    await pair(kind);
+    await customerNotice(kind);
   };
   await run(
     "update seiszn_sales set case_kind='Cancellation' where order_id=$1",
@@ -115,7 +118,7 @@ update orders set status='paid',razorpay_payment_id='fixture' where order_no='SZ
   await step("Declined", "cancel_declined");
   for (const kind of ["shipped", "delivered"]) {
     await run("update orders set status=$2 where id=$1", id, kind);
-    await pair(kind);
+    await customerNotice(kind);
   }
   await run(
     "update seiszn_sales set case_kind='Damaged item' where order_id=$1",
@@ -137,13 +140,27 @@ update orders set status='paid',razorpay_payment_id='fixture' where order_no='SZ
       id,
     )
   )[0].e;
-  assert.equal(eventLog.length, 18);
+  assert.equal(eventLog.length, 9);
+  assert(eventLog.every((e) => e.recipient === "Customer"));
   assert.equal(eventLog.filter((e) => e.state === "accepted").length, 9);
   assert(!JSON.stringify(eventLog).includes("@"));
   assert.deepEqual(
     (await run("select seiszn_order_mail($1,gen_random_uuid()) e", id))[0].e,
     [],
   );
+  id = crypto.randomUUID();
+  await run(
+    "insert into orders(id,order_no,status,email,total,razorpay_order_id) values($1,'SZ126','pending','buyer@example.invalid',468,'fake')",
+    id,
+  );
+  await run("insert into seiszn_sales(order_id,method) values($1,'Prepaid')", id);
+  await run("update seiszn_sales set last_failure_at=now() where order_id=$1", id);
+  await customerNotice("failed");
+  await run("update orders set status='paid',razorpay_payment_id='demo' where id=$1", id);
+  await customerNotice("paid");
+  await run("update orders set status='cancelled' where id=$1", id);
+  await customerNotice("cancelled");
+  assert.equal(await jobs(), rows.length + 12);
   const before = await jobs();
   await db.exec("insert into auth.sessions(user_id) select id from auth.users");
   assert.equal(await jobs(), before + 1);

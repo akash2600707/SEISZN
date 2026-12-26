@@ -18,6 +18,6 @@ From store, run node email.test.mjs and node notices.test.mjs after installing d
 
 ## Order notifications
 
-Deploy the email handler before applying the order alerts migration. New order transitions queue independent customer and admin@seiszn.in notices. Account notices remain private. COD placement, verified payment, failed or expired payment, shipping, delivery, cancellation, returns and recorded refunds use the store's own state changes. A refund notice requires a matching positive refund record and reference. Recording a refund does not move funds.
+Deploy the email handler before applying the order alerts migration. Apply the customer-only migration next. New order transitions queue one notice for the checkout email. No separate admin copies are sent. Account notices remain private. COD placement, verified payment, failed or expired payment, shipping, delivery, cancellation, returns and recorded refunds use the store's own state changes. A refund notice requires a matching positive refund record and reference. Recording a refund does not move funds.
 
 In Admin → Orders, open an order and expand Order emails for the last 30 days of delivery attempts. Refresh to see changes. Gmail accepted means SMTP accepted the message. When the recipient forwards back to the sending mailbox, check Sent as well as Inbox. There is no historical resend.
