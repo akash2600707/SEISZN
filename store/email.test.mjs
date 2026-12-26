@@ -207,37 +207,45 @@ for (const kind of [
         : "orders") + "@seiszn.in",
   );
 }
-for (const kind of [
-  "cod",
-  "paid",
-  "shipped",
-  "delivered",
-  "cancelled",
-  "expired",
-  "failed",
-  "refund",
-  "return_approved",
-  "return_request",
-  "return_received",
-  "return_declined",
-  "cancel_request",
-  "cancel_declined",
+for (const kind of ["cod", "paid"]) {
+  for (const alertSlot of [1, 2]) {
+    const to = "fixture" + alertSlot + "@gmail.com";
+    record = {
+      kind,
+      alertSlot,
+      no: "SZ999",
+      admin: true,
+      total: 468,
+      to,
+      occurred: new Date().toISOString(),
+    };
+    assert.equal((await event()).status, 200);
+    const mail = sent.at(-1);
+    assert.equal(mail.to, to);
+    assert(!mail.cc && !mail.bcc);
+    assert(mail.subject.includes("SZ999"));
+    assert(mail.text.includes("https://seiszn.in/admin/"));
+    assert(!mail.text.includes(user.email));
+  }
+}
+for (const [kind, alertSlot] of [
+  ["refund", 1],
+  ["paid", 3],
+  ["cod", null],
 ]) {
   record = {
     kind,
+    alertSlot,
     no: "SZ999",
     admin: true,
     total: 468,
-    to: "admin@seiszn.in",
+    to: "fixture@gmail.com",
     occurred: new Date().toISOString(),
   };
-  assert.equal((await event()).status, 200);
-  assert.equal(sent.at(-1).to, "admin@seiszn.in");
-  assert(sent.at(-1).subject.includes("SEISZN admin"));
-  assert(sent.at(-1).text.includes("https://seiszn.in/admin/"));
+  assert.equal((await event()).status, 502);
 }
 delete env.GMAIL_APP_PASSWORD;
 assert.equal((await request("signup")).status, 503);
 console.log(
-  "PASS Gmail hooks and customer and separate admin lifecycle notices. SMTP mocked.",
+  "PASS Gmail hooks and customer notices and separate new-order alerts. SMTP mocked.",
 );

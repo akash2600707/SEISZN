@@ -93,6 +93,7 @@ export function notice(data: {
   total?: number;
   occurred: string;
   admin?: boolean;
+  alertSlot?: number;
 }) {
   const { kind, to, no, total } = data;
   const time =
@@ -247,32 +248,22 @@ export function notice(data: {
   ]).get(kind);
   if (!copy) throw Error("Invalid event");
   if (data.admin === true) {
-    if (to !== "admin@seiszn.in") throw Error("Invalid admin recipient");
-    const event =
-      kind === "cod"
-        ? "New COD order"
-        : kind === "paid"
-          ? "New prepaid order · payment received"
-          : copy[0];
+    // Only private, once-only new-order claims can request a staff alert.
+    if (
+      (data.alertSlot !== 1 && data.alertSlot !== 2) ||
+      (kind !== "cod" && kind !== "paid") ||
+      !to.endsWith("@gmail.com")
+    )
+      throw Error("Invalid order alert");
+    const event = kind === "cod" ? "New COD order" : "New prepaid order";
     return envelope({
       to,
       role: "orders",
-      subject: "SEISZN admin · " + event + " · " + no,
-      body:
-        event +
-        " for " +
-        no +
-        ". " +
-        (kind === "refund" ? "Refund" : "Order total") +
-        " " +
-        amount +
-        ". Recorded " +
-        time +
-        ".",
+      subject: "SEISZN · " + event + " · " + no,
+      body: event + " · " + no + " · " + amount + " · " + time,
       url: "https://seiszn.in/admin/",
       action: "Open admin",
-      footer:
-        "Sign in to review this order and any actions needed. This is a separate store alert.",
+      footer: "Sign in to review the order before dispatch.",
     });
   }
   return envelope({

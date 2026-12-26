@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { OrderAlerts } from "./OrderAlerts";
 import { api } from "../lib/live";
 import { money, shopImages } from "../lib/catalog";
 import skuMap from "../lib/photos.json";
@@ -273,7 +274,64 @@ function Console() {
     [step, M] = useState(false),
     [menu, U] = useState(false);
   const lock = useRef(false);
+  const [offline, setOffline] = useState(false);
+  const revision = useRef(0);
+  useEffect(() => {
+    if (!data) return;
+    let active = true;
+    let checking = false;
+    async function check() {
+      if (checking || lock.current || !active) return;
+      const version = revision.current;
+      checking = true;
+      try {
+        const result = await api({ action: "list" });
+        if (!active || version !== revision.current) return;
+        if (!Array.isArray(result.orders)) throw Error();
+        setOffline(false);
+        D((prev) => {
+          if (!prev) return prev;
+          const orders =
+            result.more && prev.orders.length > 100
+              ? [
+                  ...new Map(
+                    [...prev.orders, ...result.orders].map((o) => [o.id, o]),
+                  ).values(),
+                ].sort((a, b) => b.created_at.localeCompare(a.created_at))
+              : result.orders;
+          return {
+            ...prev,
+            orders,
+            more: result.more && (prev.more || prev.orders.length <= 100),
+          };
+        });
+      } catch (err) {
+        if (!active || version !== revision.current) return;
+        if (err.mfa || /session|sign in|administrator/i.test(err.message)) {
+          M(!!err.mfa);
+          V(null);
+          D(null);
+          E(err.message);
+        } else setOffline(true);
+      } finally {
+        checking = false;
+      }
+    }
+    const timer = setInterval(check, 30000);
+    function resume() {
+      if (!document.hidden) check();
+    }
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", check);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", check);
+    };
+  }, [!!data]);
   async function signout() {
+    revision.current++;
     D(null);
     V(null);
     try {
@@ -300,6 +358,7 @@ function Console() {
   async function run(change = null, notice = "") {
     if (lock.current) return;
     lock.current = true;
+    revision.current++;
     B(true);
     N("");
     E("");
@@ -314,6 +373,7 @@ function Console() {
       }
       const response = await api({ action: "list" });
       M(false);
+      setOffline(false);
       const [stock, activity] = await Promise.all([
         api({ action: "stockroom" }),
         api({ action: "activity" }),
@@ -349,6 +409,7 @@ function Console() {
   async function more() {
     if (lock.current) return;
     lock.current = true;
+    revision.current++;
     B(true);
     try {
       const r = await api({ action: "list", offset: data.orders.length });
@@ -579,6 +640,15 @@ function Console() {
           <span>Updated {day(data.updated)} IST</span>
           <span>Website orders · {orders.length} loaded</span>
         </div>
+        <OrderAlerts
+          orders={orders}
+          offline={offline}
+          blocked={!!panel || busy || menu}
+          open={(items) => {
+            go("Orders", "To ship");
+            if (items.length === 1) V({ o: items[0] });
+          }}
+        />
         {data.more && (
           <button className="secondary" disabled={busy} onClick={more}>
             Load older orders · Totals cover loaded orders

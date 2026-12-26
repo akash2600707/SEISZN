@@ -69,7 +69,19 @@ update orders set status='paid',razorpay_payment_id='fixture' where order_no='SZ
     readFileSync("supabase/migrations/20261226161000_order_alerts.sql", "utf8"),
   );
   await db.exec(
-    readFileSync("supabase/migrations/20261226164000_customer_only_order_mail.sql", "utf8"),
+    readFileSync(
+      "supabase/migrations/20261226164000_customer_only_order_mail.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261226171000_new_order_recipients.sql",
+      "utf8",
+    ),
+  );
+  await db.exec(
+    "insert into seiszn_notifications.order_recipients values(1,'fixture1@gmail.com'),(2,'fixture2@gmail.com')",
   );
   const jobs = async () =>
     Number((await run("select count(*) n from net.jobs"))[0].n);
@@ -86,15 +98,22 @@ update orders set status='paid',razorpay_payment_id='fixture' where order_no='SZ
     );
     assert.deepEqual(
       tickets.map((t) => t.kind).sort(),
-      [kind],
+      ["cod", "paid"].includes(kind)
+        ? ["alert1_" + kind, "alert2_" + kind, kind].sort()
+        : [kind],
     );
     for (const t of tickets) {
       const claim = async () =>
         (await run("select seiszn_mail_claim($1) e", t.id))[0].e;
       const e = await claim();
       assert.equal(e.kind, kind);
-      assert.equal(e.admin, false);
-      assert.equal(e.to, "buyer@example.invalid");
+      const slot = t.kind.startsWith("alert") ? Number(t.kind[5]) : null;
+      assert.equal(e.admin, !!slot);
+      assert.equal(e.alertSlot, slot);
+      assert.equal(
+        e.to,
+        slot ? "fixture" + slot + "@gmail.com" : "buyer@example.invalid",
+      );
       if (kind === "refund") assert.equal(e.total, 421);
       await run("select seiszn_mail_finish($1,$2)", t.id, true);
       assert.equal(await claim(), null);
@@ -140,9 +159,15 @@ update orders set status='paid',razorpay_payment_id='fixture' where order_no='SZ
       id,
     )
   )[0].e;
-  assert.equal(eventLog.length, 9);
-  assert(eventLog.every((e) => e.recipient === "Customer"));
-  assert.equal(eventLog.filter((e) => e.state === "accepted").length, 9);
+  assert.equal(eventLog.length, 11);
+  assert.deepEqual(
+    eventLog
+      .filter((e) => e.recipient !== "Customer")
+      .map((e) => e.recipient)
+      .sort(),
+    ["Alert 1", "Alert 2"],
+  );
+  assert.equal(eventLog.filter((e) => e.state === "accepted").length, 11);
   assert(!JSON.stringify(eventLog).includes("@"));
   assert.deepEqual(
     (await run("select seiszn_order_mail($1,gen_random_uuid()) e", id))[0].e,
@@ -153,14 +178,23 @@ update orders set status='paid',razorpay_payment_id='fixture' where order_no='SZ
     "insert into orders(id,order_no,status,email,total,razorpay_order_id) values($1,'SZ126','pending','buyer@example.invalid',468,'fake')",
     id,
   );
-  await run("insert into seiszn_sales(order_id,method) values($1,'Prepaid')", id);
-  await run("update seiszn_sales set last_failure_at=now() where order_id=$1", id);
+  await run(
+    "insert into seiszn_sales(order_id,method) values($1,'Prepaid')",
+    id,
+  );
+  await run(
+    "update seiszn_sales set last_failure_at=now() where order_id=$1",
+    id,
+  );
   await customerNotice("failed");
-  await run("update orders set status='paid',razorpay_payment_id='demo' where id=$1", id);
+  await run(
+    "update orders set status='paid',razorpay_payment_id='demo' where id=$1",
+    id,
+  );
   await customerNotice("paid");
   await run("update orders set status='cancelled' where id=$1", id);
   await customerNotice("cancelled");
-  assert.equal(await jobs(), rows.length + 12);
+  assert.equal(await jobs(), rows.length + 16);
   const before = await jobs();
   await db.exec("insert into auth.sessions(user_id) select id from auth.users");
   assert.equal(await jobs(), before + 1);
