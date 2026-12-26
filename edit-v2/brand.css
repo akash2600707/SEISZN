@@ -514,3 +514,280 @@
     content: "Packing slip";
   }
 }
+@media screen {
+  /* The supplied wordmark has clear space on both sides of the central S. */
+  header .brandName,
+  .shopfoot .brandName,
+  .carebar .brandName,
+  .ops .wordmark .brandName {
+    filter: brightness(0) invert(1);
+  }
+  .loginbox .micro::before {
+    background: #000;
+  }
+  @supports (mask-image: linear-gradient(black, white)) {
+    .logo:has(.brandName),
+    .ops .wordmark {
+      --letters: #183d32;
+      --emblem: #000;
+      position: relative;
+    }
+    header .logo:has(.brandName),
+    .shopfoot .logo:has(.brandName),
+    .carebar .logo:has(.brandName),
+    .ops .wordmark {
+      --letters: #e6cb98;
+      --emblem: #fff;
+    }
+    header .logo:has(.brandName) {
+      position: absolute;
+    }
+    .logo:has(.brandName)::after,
+    .ops .wordmark::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        var(--letters) 41%,
+        var(--emblem) 41% 63.6%,
+        var(--letters) 63.6%
+      );
+      mask: url("/edit-v2/forest/wordmark.webp") center/contain no-repeat;
+      pointer-events: none;
+    }
+    .logo .brandName,
+    .ops .wordmark .brandName {
+      opacity: 0;
+    }
+    .authwrap > .logo,
+    .adminGate > .logo {
+      width: 184px;
+    }
+    .shopfoot .logo,
+    .carebar .logo {
+      width: 164px;
+      max-width: 100%;
+    }
+  }
+  #edit:focus {
+    outline: none;
+  }
+  .homeView,
+  .homeCare {
+    padding-block: clamp(38px, 4.6vw, 90px);
+  }
+  .shelfHead {
+    margin-bottom: clamp(18px, 2vw, 36px);
+    gap: 12px;
+  }
+  .shelfHead h2,
+  .homeCare h2,
+  .catalogView .heading h1 {
+    color: var(--forest);
+  }
+  .shelfHead small,
+  .homeCare small {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.19em;
+    margin-bottom: 14px;
+  }
+  .seeMore,
+  .homeLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--forest);
+    font-weight: 600;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gold);
+    width: fit-content;
+  }
+  .categoryShelf {
+    margin-bottom: clamp(42px, 5vw, 90px);
+  }
+  .categoryPhotos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.45vw;
+  }
+  .categoryLink {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4/4.8;
+    overflow: hidden;
+    background: #d9d9ce;
+    border-radius: 10px;
+    color: var(--ivory);
+    isolation: isolate;
+  }
+  .categoryLink img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-position: center 12%;
+    transition: transform 0.45s ease;
+  }
+  .categoryLink::after {
+    position: absolute;
+    content: "";
+    inset: 0;
+    background: linear-gradient(
+      0deg,
+      #081e18e8,
+      #081e1880 19%,
+      transparent 47%
+    );
+  }
+  .categoryLink span {
+    position: absolute;
+    z-index: 1;
+    inset: auto 7% 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    text-align: left;
+    font:
+      500 clamp(24px, 2.5vw, 48px)/1 Editorial,
+      Georgia,
+      serif;
+    letter-spacing: -0.035em;
+  }
+  .categoryLink span svg {
+    width: clamp(18px, 1.9vw, 30px);
+    height: auto;
+  }
+  .categoryLink:hover {
+    opacity: 1;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .categoryLink:hover img {
+      transform: scale(1.04);
+    }
+  }
+  .homeView .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .browseAll {
+    margin: clamp(24px, 2.6vw, 44px) auto 0;
+  }
+  .catalogView .heading h1 {
+    font-size: clamp(36px, 4.2vw, 70px);
+    margin: 0;
+    line-height: 1;
+  }
+  .catalogView .heading {
+    flex-wrap: wrap;
+  }
+  .homeLink {
+    margin-bottom: 22px;
+    font-size: 14px;
+  }
+  .homeCare {
+    padding-inline: var(--edge);
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    gap: 9vw;
+  }
+  .homeCare p {
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 16px 0;
+    max-width: 52ch;
+  }
+  .questions {
+    border-top: 1px solid var(--border);
+  }
+  .questions details {
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+  }
+  .questions summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    list-style: none;
+    cursor: pointer;
+    color: var(--forest);
+    font-size: clamp(16px, 1.35vw, 22px);
+    font-weight: 550;
+    padding: 20px 0;
+    line-height: 1.35;
+  }
+  .questions summary::-webkit-details-marker {
+    display: none;
+  }
+  .questions summary::after {
+    content: "+";
+    font-size: 24px;
+    font-weight: 400;
+  }
+  .questions details[open] summary::after {
+    content: "−";
+  }
+  .questions p {
+    margin: 0 0 6px;
+    max-width: 62ch;
+    font-size: 15px;
+  }
+  .questions .seeMore {
+    margin-bottom: 24px;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1020px) {
+  .homeView .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .homeView .info {
+    font-size: 15px;
+  }
+  .categoryLink span {
+    font-size: 22px;
+  }
+  .catalogView .heading h1 {
+    font-size: 34px;
+  }
+}
+@media screen and (max-width: 760px) {
+  .carebar .logo {
+    width: 132px;
+  }
+  .homeView,
+  .homeCare {
+    padding-block: 34px;
+  }
+  .homeView .grid,
+  .categoryPhotos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .categoryLink span {
+    font-size: clamp(21px, 6vw, 34px);
+  }
+  .shelfHead h2 {
+    font-size: clamp(29px, 8.5vw, 40px);
+  }
+  .shelfHead .seeMore {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .homeCare {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .questions summary {
+    padding: 14px 0;
+  }
+  .homeCare p {
+    font-size: 15px;
+  }
+  .shelfHead small,
+  .homeCare small {
+    font-size: 10px;
+    margin-bottom: 10px;
+  }
+}
