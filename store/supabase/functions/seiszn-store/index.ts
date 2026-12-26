@@ -64,7 +64,9 @@ async function data(
   });
   if (!r.ok) {
     let x = await r.json();
-    throw new Error(x.message === "rate" ? "rate" : "database");
+    throw new Error(
+      ["rate", "choice"].includes(x.message) ? x.message : "database",
+    );
   }
   return r.json();
 }
@@ -111,16 +113,30 @@ async function identify(token: string) {
     !user.email
   )
     return null;
+  // Read claims only after the Auth server has validated this exact JWT.
+  let claims;
+  try {
+    const raw = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    claims = JSON.parse(atob(raw));
+  } catch {
+    return null;
+  }
+  if (!uuid(claims.session_id) || claims.sub !== user.id) return null;
+  const access = await rpc("access", { uid: user.id, sid: claims.session_id });
+  if (!access) return null;
   return {
     id: user.id,
+    mfa: access.mfa === true,
+    step: access.mfa === true && (!access.strong || claims.aal !== "aal2"),
     admin:
+      access.owner === true &&
       user.email.toLowerCase() === "admin@seiszn.in" &&
       user.app_metadata?.provider === "email",
   };
 }
 const saleOf = (o: Data) => [o.seiszn_sales].flat()[0];
 const fields =
-  "id,status,order_no,awb,courier,total,razorpay_order_id,seiszn_sales!inner(method,account_id,request_id,created_at,last_failure_at,payment_alert)";
+  "id,status,order_no,awb,courier,total,subtotal,shipping,razorpay_order_id,order_items(product_title,variant_id,size,color,price,qty),seiszn_sales!inner(method,account_id,request_id,created_at,last_failure_at,payment_alert,cod_fee,sent_at,delivered_at,case_kind,case_state,case_reply)";
 const readOrder = async (id: string) =>
   (await data("orders?select=" + fields + "&id=eq." + id))[0];
 function summary(o: Data) {
@@ -137,6 +153,15 @@ function summary(o: Data) {
     expires: Date.parse(s.created_at) + 1800000,
     failed: !!s.last_failure_at,
     review: !!s.payment_alert,
+    subtotal: o.subtotal,
+    shipping: o.shipping - (s.cod_fee || 0),
+    fee: s.cod_fee || 0,
+    items: o.order_items,
+    shipped: s.sent_at,
+    delivered: s.delivered_at,
+    request: s.case_kind,
+    requestState: s.case_state,
+    reply: s.case_reply,
   };
 }
 // Check the gateway before resuming checkout or releasing reserved inventory.
@@ -193,23 +218,144 @@ async function expireOrders() {
   );
   await Promise.allSettled(expired.map(reconcile));
 }
-async function admin(b: Data) {
+const operations = [
+  "cancel",
+  "deliver",
+  "dispatch",
+  "note",
+  "inventory",
+  "product",
+  "newStyle",
+  "caseUpdate",
+];
+function validChange(b: Data) {
+  const str = (v: unknown, n: number, min = 0) =>
+    typeof v === "string" &&
+    v.trim().length >= min &&
+    v.length <= n &&
+    !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v);
+  const number = (v: number, min: number, max: number) =>
+    Number.isSafeInteger(v) && v >= min && v <= max;
+  const item = number(b.price, 1, 99999) && number(b.stock, 0, 9999);
+  const style = str(b.title, 180, 2) && str(b.description, 4000);
+  if (!uuid(b.id)) return false;
+  switch (b.action) {
+    case "inventory":
+      return (
+        item &&
+        str(b.link, 700) &&
+        (!b.link || /^https:\/\/(www\.)?meesho\.com\/[^\s\\]+$/i.test(b.link))
+      );
+    case "product":
+      return style && typeof b.active === "boolean";
+    case "newStyle":
+      return (
+        item &&
+        style &&
+        ["Dress", "Top", "Tunic", "Co-ord Set", "Shrug"].includes(b.category) &&
+        str(b.color, 60, 2) &&
+        str(b.size, 12, 1) &&
+        str(b.sku, 48, 2) &&
+        /^[a-z0-9_-]+$/i.test(b.sku) &&
+        str(b.file, 220, 4) &&
+        /^[a-z0-9_-][a-zA-Z0-9._ -]+\.(jpg|jpeg|png|webp)$/i.test(b.file) &&
+        [b.bust, b.waist, b.length].every(
+          (n) =>
+            typeof n === "number" && Number.isFinite(n) && n > 0 && n <= 150,
+        )
+      );
+    case "dispatch":
+      return (
+        str(b.courier, 60, 2) &&
+        str(b.awb, 60, 4) &&
+        /^[a-zA-Z0-9-]+$/.test(b.awb)
+      );
+    case "caseUpdate":
+      return (
+        ["Return approved", "Received", "Declined", "Refund recorded"].includes(
+          b.next,
+        ) &&
+        str(b.reply, 400, 3) &&
+        (b.next !== "Refund recorded" ||
+          (str(b.reference, 80, 4) && b.completed === true))
+      );
+    case "note":
+      return str(b.note, 600);
+    case "cancel":
+    case "deliver":
+      return true;
+    default:
+      return false;
+  }
+}
+async function admin(b: Data, user: Data) {
   const select =
-    "select=id,order_no,status,customer_name,phone,email,address,city,state,pincode,subtotal,shipping,total,created_at,shiprocket_order_id,shiprocket_shipment_id,awb,ship_error,order_items(variant_id,product_title,color,size,price,qty),seiszn_sales!inner(method,fulfillment,payment_alert,last_failure_at,cod_fee)";
+    "select=id,order_no,status,customer_name,phone,email,address,city,state,pincode,subtotal,shipping,total,created_at,shiprocket_order_id,shiprocket_shipment_id,awb,courier,paid_at,ship_error,order_items(variant_id,product_title,color,size,price,qty),seiszn_sales!inner(method,fulfillment,payment_alert,last_failure_at,cod_fee,admin_note,case_kind,case_at,case_state,case_reply,refund_ref,sent_at,delivered_at,selection_at)";
   if (b.action === "list") {
+    const offset =
+      Number.isSafeInteger(b.offset) && b.offset > 0 && b.offset < 100000
+        ? b.offset
+        : 0;
+    const rows = await data(
+      "orders?" +
+        select.replace(
+          "phone,email,address,city,state,pincode,",
+          "phone,city,",
+        ) +
+        "&order=created_at.desc,id.desc&limit=101&offset=" +
+        offset,
+    );
+    const orders = await Promise.all(
+      rows.slice(0, 100).map(async (row: Data) => {
+        const { phone, ...safe } = row;
+        return {
+          ...safe,
+          customerKey: await hash(key + ":customer:" + (phone || row.id)),
+        };
+      }),
+    );
     return json({
-      orders: await data(
-        "orders?" + select + "&order=created_at.desc&limit=100",
-      ),
+      orders,
+      more: rows.length > 100,
       ship,
+      pay,
+      mfa: user.mfa,
+      mail: configured("GMAIL_USER", "GMAIL_APP_PASSWORD"),
+      hookSecret: configured("SEND_EMAIL_HOOK_SECRET"),
     });
   }
-  if (!uuid(b.id)) return json({ error: "Invalid order" }, 400);
-  if (b.action === "cancel") {
-    const order = await readOrder(b.id);
-    if (!order || saleOf(order).method !== "COD")
-      return json({ error: "Only COD orders can be cancelled here." }, 409);
-    return json({ ok: (await rpc("release", { target: b.id })) === 1 });
+  if (b.action === "stockroom")
+    return json({
+      products: await data(
+        "products?select=id,title,description,type,active,variants(id,sku,color,size,price,stock,meesho_url,image_file)&order=title.asc",
+      ),
+    });
+  if (b.action === "activity")
+    return json({
+      events: await data(
+        "admin_activity?select=action,summary,created_at&action=like.store.*&order=created_at.desc&limit=100",
+      ),
+    });
+  if (!uuid(b.id)) return json({ error: "Invalid selection." }, 400);
+  if (b.action === "address") {
+    const [detail] = await data(
+      "orders?select=phone,email,address,state,pincode,seiszn_sales!inner(method)&id=eq." +
+        b.id,
+    );
+    return detail ? json(detail) : json({ error: "Order unavailable." }, 404);
+  }
+  if (operations.includes(b.action)) {
+    if (!validChange(b))
+      return json({ error: "Check the details before saving." }, 400);
+    const ok = await rpc("operate", { actor_id: user.id, b });
+    return ok
+      ? json({ ok })
+      : json(
+          {
+            error: "Details changed or action unavailable. Refresh and review.",
+          },
+          409,
+        );
   }
   if (
     b.action !== "ship" ||
@@ -230,6 +376,8 @@ async function admin(b: Data) {
   if (
     !sale ||
     o.shiprocket_order_id ||
+    sale.payment_alert ||
+    sale.case_state === "Requested" ||
     o.status !== (sale.method === "COD" ? "pending" : "paid")
   )
     return json({ error: "Order unavailable" }, 409);
@@ -242,7 +390,8 @@ async function admin(b: Data) {
   if (
     !(
       await data(
-        claim + "&fulfillment=eq.unpacked",
+        claim +
+          "&fulfillment=eq.unpacked&payment_alert=is.null&or=(case_state.is.null,case_state.eq.Declined)",
         {
           fulfillment: "submitting",
         },
@@ -338,13 +487,97 @@ Deno.serve(async (req) => {
     const user = token ? await identify(token) : null;
     if (token && !user)
       return json({ error: "Session expired. Sign in again." }, 401);
-    if (["list", "ship", "cancel"].includes(b.action)) {
+    if (user?.step)
+      return json(
+        {
+          error: "Complete two-step verification before continuing.",
+          mfa: true,
+        },
+        403,
+      );
+    if (
+      [
+        "list",
+        "address",
+        "stockroom",
+        "activity",
+        "ship",
+        ...operations,
+      ].includes(b.action)
+    ) {
       if (!user?.admin)
         return json(
           { error: "Sign in with the verified store administrator account." },
           403,
         );
-      return await admin(b);
+      return await admin(b, user);
+    }
+    if (b.action === "requestCase") {
+      if (
+        !uuid(b.id) ||
+        ![
+          "Wrong item",
+          "Damaged item",
+          "Defective item",
+          "Cancellation",
+        ].includes(b.kind)
+      )
+        return json({ error: "Invalid request." }, 400);
+      const ok = await rpc("request_case", {
+        target: b.id,
+        uid: user?.id || null,
+        receipt: uuid(b.requestId) ? b.requestId : null,
+        kind: b.kind,
+      });
+      return ok
+        ? json({ ok })
+        : json(
+            {
+              error:
+                "Request unavailable. Refresh the order or contact support.",
+            },
+            409,
+          );
+    }
+    if (b.action === "lastAddress") {
+      if (!user) return json({ error: "Sign in to continue." }, 401);
+      const [a] = await data(
+        "orders?select=name:customer_name,phone,address,city,state,pincode,seiszn_sales!inner(account_id)&seiszn_sales.account_id=eq." +
+          user.id +
+          "&status=neq.cancelled&order=created_at.desc&limit=1",
+      );
+      if (!a || saleOf(a)?.account_id !== user.id)
+        return json({ address: null });
+      delete a.seiszn_sales;
+      return json({ address: a });
+    }
+    if (b.action === "guestHistory") {
+      if (
+        !Array.isArray(b.receipts) ||
+        !b.receipts.length ||
+        b.receipts.length > 30 ||
+        !b.receipts.every((g: Data) => uuid(g?.id) && uuid(g?.requestId))
+      )
+        return json({ error: "Invalid receipt" }, 400);
+      const rows = await data(
+        "orders?select=" +
+          fields +
+          "&id=in.(" +
+          b.receipts.map((g: Data) => g.id).join(",") +
+          ")&seiszn_sales.account_id=is.null",
+      );
+      return json({
+        orders: rows
+          .filter(
+            (o: Data) =>
+              !saleOf(o)?.account_id &&
+              b.receipts.some(
+                (g: Data) =>
+                  g.id === o.id && g.requestId === saleOf(o)?.request_id,
+              ),
+          )
+          .map(summary),
+      });
     }
     if (b.action === "history") {
       if (!user) return json({ error: "Sign in to see your orders." }, 401);
@@ -369,8 +602,7 @@ Deno.serve(async (req) => {
         !sale ||
         (sale.account_id && sale.account_id !== user?.id) ||
         (!sale.account_id &&
-          b.action === "resume" &&
-          sale.request_id !== b.requestId)
+          (!uuid(b.requestId) || sale.request_id !== b.requestId))
       )
         return json({ error: "Order unavailable" }, 404);
       if (b.action !== "confirm") {
@@ -438,7 +670,12 @@ Deno.serve(async (req) => {
           c[k].trim().length >= 2 &&
           c[k].length <= 180,
       ) ||
-      !/^\S+@\S+\.\S+$/.test(c.email) ||
+      !/^[a-zA-Z0-9._%+'-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,63}$/.test(c.email) ||
+      !/^[6-9][0-9]{9}$/.test(c.phone) ||
+      !/^[1-9][0-9]{5}$/.test(c.pincode) ||
+      Object.values(c).some(
+        (v) => typeof v !== "string" || /[\u0000-\u001f]/.test(v as string),
+      ) ||
       !Array.isArray(b.items) ||
       !b.items.length ||
       b.items.length > 20 ||
@@ -455,7 +692,12 @@ Deno.serve(async (req) => {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || c.phone;
     const source_key = await hash(key + ":" + ip);
     b.account_id = user?.id ?? null;
-    const o = await rpc("checkout", { b, source_key });
+    if (b.selectionConfirmed !== true)
+      return json(
+        { error: "Refresh the shop and confirm your size and colour." },
+        409,
+      );
+    const o = await rpc("selection", { b, source_key });
     if (o.status === "cancelled" || o.status === "failed") {
       return json(
         {
@@ -522,6 +764,15 @@ Deno.serve(async (req) => {
     }
     return json(o);
   } catch (e) {
+    if (e instanceof Error && e.message === "choice")
+      return json(
+        {
+          error:
+            "Size or colour changed. Reopen your bag and check your selection.",
+          reset: true,
+        },
+        409,
+      );
     if (e instanceof Error && e.message === "provider")
       return json(
         {

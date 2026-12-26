@@ -28,13 +28,14 @@ export async function api(payload) {
   if (!r.ok)
     throw Object.assign(Error(x.error || "Store temporarily unavailable."), {
       reset: x.reset,
+      mfa: x.mfa,
     });
   return x;
 }
 export async function inventory() {
   const r = await fetch(
     origin +
-      "/rest/v1/products?active=eq.true&select=id,title,type,description,size_chart,variants(id,color,size,stock,price,file:image_file),product_images(file_name,position)&order=sort_order,id&variants.order=image_file,id",
+      "/rest/v1/products?active=eq.true&select=id,title,type,description,size_chart,variants(id,color,size,stock,price,sku,meesho_url,file:image_file),product_images(file_name,position)&order=sort_order,id&variants.order=image_file,id",
     { headers, cache: "no-store", signal: AbortSignal.timeout(15000) },
   );
   if (!r.ok) throw Error("Catalogue unavailable");

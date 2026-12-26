@@ -1,7 +1,9 @@
+"use client";
+import { OrderTools, PreviousAddress } from "./OrderTools";
 import { Login, useLogin } from "./Account";
 import { UserRound, CircleAlert, Clock3 } from "lucide-react";
 import { api, charge } from "../lib/live";
-("use client");
+
 import React, { useEffect, useRef, useState } from "react";
 import {
   Heart,
@@ -158,7 +160,37 @@ export default function Store({
     let active = true;
     setHistory([]);
     load(false);
-    if (!who || panel !== "My orders") return;
+    if (panel !== "My orders" || who === undefined) return;
+    if (!who) {
+      const guests = past
+        .filter((o) => (!o.owner || o.owner === "guest") && o.requestId)
+        .slice(0, 30);
+      if (!guests.length) return;
+      load(true);
+      api({
+        action: "guestHistory",
+        receipts: guests.map(({ id, requestId }) => ({ id, requestId })),
+      })
+        .then((r) => {
+          if (active && r.orders)
+            setHistory(
+              r.orders.map((o) => ({
+                ...o,
+                owner: "guest",
+                requestId: guests.find((g) => g.id === o.id)?.requestId,
+              })),
+            );
+        })
+        .catch(() => {
+          if (active) N("Refresh to check the latest order status.");
+        })
+        .finally(() => {
+          if (active) load(false);
+        });
+      return () => {
+        active = false;
+      };
+    }
     load(true);
     api({ action: "history" })
       .then((r) => {
@@ -181,8 +213,11 @@ export default function Store({
     return () => {
       active = false;
     };
-  }, [who?.id, panel]);
-  const mine = past.filter((o) => (o.owner || "guest") === scope);
+  }, [who?.id, who === undefined, panel]);
+  const mine =
+    scope === "guest"
+      ? past.filter((o) => (o.owner || "guest") === scope && o.requestId)
+      : [];
   const shown = [
     ...history.filter((o) => o.owner === scope),
     ...mine.filter((o) => !history.some((h) => h.id === o.id)),
@@ -378,8 +413,27 @@ export default function Store({
     x = { ...info, owner: scope };
     setHistory((list) => list.map((h) => (h.id === x.id ? x : h)));
     const updated = [
-      x,
-      ...saved("orders", []).filter((y) => y.id !== x.id),
+      ...(scope === "guest"
+        ? [
+            {
+              id: x.id,
+              no: x.no,
+              total: x.total,
+              requestId: x.requestId,
+              status: x.status,
+              created: x.created,
+              method: x.method,
+              owner: "guest",
+              failed: x.failed,
+              review: x.review,
+              expires: x.expires,
+              waiting: x.waiting,
+            },
+          ]
+        : []),
+      ...saved("orders", []).filter(
+        (y) => (!y.owner || y.owner === "guest") && y.id !== x.id,
+      ),
     ].slice(0, 30);
     D(updated);
   }
@@ -461,6 +515,7 @@ export default function Store({
       try {
         const receipt = await api({
           action: "confirm",
+          requestId: o.requestId,
           id: o.id,
           payment: proof.razorpay_payment_id,
           signature: proof.razorpay_signature,
@@ -470,7 +525,11 @@ export default function Store({
         if (receipt.status === "review") return { ...o, review: true };
       } catch {}
     }
-    const fresh = await api({ action: "status", id: o.id }).catch(() => ({
+    const fresh = await api({
+      action: "status",
+      id: o.id,
+      requestId: o.requestId,
+    }).catch(() => ({
       ...o,
       waiting: !!proof,
       failed: failure,
@@ -499,9 +558,16 @@ export default function Store({
       return;
     }
     open("My orders");
-    if (finished(result)) N("Payment confirmed.");
+    if (result.request) N("Request status updated.");
+    else if (result.status === "shipped" || result.status === "delivered")
+      N("Delivery status updated.");
+    else if (finished(result)) N("Payment confirmed.");
     else if (result.status === "cancelled")
-      N("Reservation expired. Check availability in your bag.");
+      N(
+        result.method === "COD"
+          ? "Order cancelled."
+          : "Reservation expired. Check availability in your bag.",
+      );
     else if (result.waiting)
       N("Payment is processing. Please do not pay again.");
     else if (result.failed)
@@ -551,7 +617,11 @@ export default function Store({
       if (++attempts >= 6) clearInterval(timer);
       running = true;
       try {
-        const result = await api({ action: "status", id: watching.id });
+        const result = await api({
+          action: "status",
+          id: watching.id,
+          requestId: watching.requestId,
+        });
         if (
           active &&
           (result.status !== "pending" ||
@@ -575,7 +645,11 @@ export default function Store({
   function displayStatus(o) {
     if (o.review) return "Needs review";
     if (o.status === "cancelled")
-      return o.method === "COD" ? "Cancelled" : "Reservation expired";
+      return o.requestState === "Refund recorded"
+        ? "Cancelled · Refund recorded"
+        : o.method === "COD"
+          ? "Cancelled"
+          : "Reservation expired";
     if (o.status !== "pending")
       return (
         {
@@ -598,12 +672,16 @@ export default function Store({
     L(true);
     N("");
     try {
+      const selectionConfirmed =
+        e.currentTarget.querySelector("[data-confirm]")?.checked === true;
       const customer = Object.fromEntries(
         [...new FormData(e.currentTarget)].map(([k, v]) => [k, v.trim()]),
       );
       const lines = items.map((v) => ({
         id: v.id,
         qty: bag[v.id],
+        size: v.size,
+        color: v.color,
         price: v.price,
       }));
       const stamp = Array.from(
@@ -623,6 +701,7 @@ export default function Store({
       if (method === "Prepaid") await loadGateway();
       const o = await api({
         action: "checkout",
+        selectionConfirmed,
         signedIn: !!who,
         method,
         customer,
@@ -1241,7 +1320,7 @@ export default function Store({
               empty("Your bag is empty.")
             ))}
           {panel === "Checkout" && (
-            <form onSubmit={submit}>
+            <form key={scope} onSubmit={submit}>
               <div className="fitcheck" key={snapshot}>
                 <div className="line">
                   <b>Check your selection</b>
@@ -1276,8 +1355,8 @@ export default function Store({
                   </div>
                 ))}
                 <label>
-                  <input type="checkbox" required /> I confirm the size and
-                  colour selected.
+                  <input type="checkbox" data-confirm="" required /> I confirm
+                  the size and colour selected.
                 </label>
                 <p>
                   7-day returns for wrong, damaged or defective items only. We
@@ -1301,6 +1380,7 @@ export default function Store({
                 </p>
               )}
               <h3>Delivery address</h3>
+              {who && <PreviousAddress />}
               {[
                 "Name",
                 "Phone",
@@ -1468,6 +1548,24 @@ export default function Store({
                 </button>
               )}
               {loading && <p role="status">Checking order history…</p>}
+              {!who && mine.length > 0 && (
+                <button
+                  className="under"
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Remove guest order access from this browser? This cannot be undone here.",
+                      )
+                    ) {
+                      D([]);
+                      setHistory([]);
+                      save("attempt", {});
+                    }
+                  }}
+                >
+                  Clear guest history on this device
+                </button>
+              )}
               {shown.map((o) => (
                 <section className="ordercard" key={o.id}>
                   <div className="line">
@@ -1498,6 +1596,7 @@ export default function Store({
                       {o.courier} · {o.awb}
                     </p>
                   )}
+                  <OrderTools o={o} refresh={() => status(o)} />
                   {o.review && (
                     <p>
                       Email{" "}

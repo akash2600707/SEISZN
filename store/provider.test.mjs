@@ -46,12 +46,21 @@ let account = null,
   attempts = [],
   failureWritten = false,
   requester;
-const session = { "x-seiszn-session": "customer" };
-const adminSession = { "x-seiszn-session": "owner" };
+const jwt = (role) =>
+  role +
+  "." +
+  Buffer.from(
+    JSON.stringify({ sub: id, session_id: id, aal: "aal1" }),
+  ).toString("base64url") +
+  ".fixture";
+let mfa = false,
+  revoked = false;
+const session = { "x-seiszn-session": jwt("customer") };
+const adminSession = { "x-seiszn-session": jwt("owner") };
 const requestId = crypto.randomUUID();
 async function fake(url, opts) {
   if (url.endsWith("/auth/v1/user")) {
-    const role = opts.headers.Authorization.split(" ")[1];
+    const role = opts.headers.Authorization.split(" ")[1].split(".")[0];
     return Response.json({
       id,
       email:
@@ -67,6 +76,8 @@ async function fake(url, opts) {
     return Response.json([]);
   }
 
+  if (url.endsWith("/rpc/seiszn_access"))
+    return Response.json(revoked ? null : { owner: true, mfa, strong: false });
   const b = opts.body ? JSON.parse(opts.body) : {};
   if (url.endsWith("/auth/login")) return Response.json({ token: "test" });
   if (url.endsWith("/orders/create/adhoc")) {
@@ -77,8 +88,8 @@ async function fake(url, opts) {
     if (claimed) return Response.json([]);
     claimed = true;
   }
-  if (url.endsWith("/rpc/seiszn_checkout")) requester = b.b.account_id;
-  if (url.endsWith("/rpc/seiszn_checkout"))
+  if (url.endsWith("/rpc/seiszn_selection")) requester = b.b.account_id;
+  if (url.endsWith("/rpc/seiszn_selection"))
     return Response.json({ id, no: "SZTEST", total: 438, status: "pending" });
   if (url.endsWith("/rpc/seiszn_capture")) {
     assert.equal(b.paise, 43800);
@@ -155,6 +166,7 @@ const customer = {
 };
 const paid = await store({
   action: "checkout",
+  selectionConfirmed: true,
   account_id: id,
   id,
   customer,
@@ -165,6 +177,7 @@ const paid = await store({
 assert.equal((await paid.json()).gateway, "order_test");
 const verify = {
   action: "confirm",
+  requestId,
   id,
   payment: "pay_test",
   signature: sign("order_test|pay_test"),
@@ -236,4 +249,58 @@ assert.equal(
 assert.ok(failureWritten);
 console.log(
   "PASS: account ownership, verified administrator only, pending and failed payment retry, failed webhook",
+);
+
+assert.equal(
+  (
+    await store(
+      { action: "inventory", id, price: 0, stock: 10, link: "" },
+      adminSession,
+    )
+  ).status,
+  400,
+);
+assert.equal(
+  (
+    await store(
+      {
+        action: "inventory",
+        id,
+        price: 99,
+        stock: 10,
+        link: "https://meesho.com.evil.invalid/foo",
+      },
+      adminSession,
+    )
+  ).status,
+  400,
+);
+for (const action of [
+  "activity",
+  "address",
+  "stockroom",
+  "dispatch",
+  "caseUpdate",
+  "cancel",
+  "product",
+  "inventory",
+  "newStyle",
+  "note",
+  "deliver",
+]) {
+  assert.equal((await store({ action, id }, session)).status, 403);
+}
+account = null;
+assert.equal((await store({ action: "status", id })).status, 404);
+assert.equal(
+  (await store({ ...verify, requestId: crypto.randomUUID() })).status,
+  404,
+);
+mfa = true;
+assert.equal((await store({ action: "list" }, adminSession)).status, 403);
+mfa = false;
+revoked = true;
+assert.equal((await store({ action: "list" }, adminSession)).status, 401);
+console.log(
+  "PASS private admin routes, guest receipt checks, revoked sessions and MFA",
 );

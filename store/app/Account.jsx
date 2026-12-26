@@ -140,6 +140,16 @@ export function Login({
           <LogOut size={16} />
           Sign out
         </button>
+        <button
+          className="under"
+          onClick={async () => {
+            if (!confirm("Sign out of all devices?")) return;
+            const r = await auth.signOut({ scope: "global" });
+            if (r.error) X("Sign-out failed. Please try again.");
+          }}
+        >
+          Sign out everywhere
+        </button>
         {error && <p role="alert">{error}</p>}
       </div>
     );
@@ -229,13 +239,15 @@ export function Login({
         <div className="alternates">
           {page === "login" ? (
             <>
-              <button
-                disabled={busy}
-                className="under"
-                onClick={() => go("join")}
-              >
-                {admin ? "First sign-in setup" : "Create account"}
-              </button>
+              {!admin && (
+                <button
+                  disabled={busy}
+                  className="under"
+                  onClick={() => go("join")}
+                >
+                  Create account
+                </button>
+              )}
               <button
                 className="under"
                 disabled={busy}

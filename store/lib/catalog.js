@@ -23,7 +23,7 @@ export function catalogue(rows, links = {}, base = "") {
   return rows
     .flatMap((p) =>
       p.variants.map((v) => {
-        const sku = photos[v.id],
+        const sku = photos[v.id] || v.sku,
           code = Number(sku?.slice(4, 7)),
           size = v.size?.trim().toUpperCase() || "Size pending";
         const chart = p.size_chart,
@@ -73,7 +73,9 @@ export function catalogue(rows, links = {}, base = "") {
             ),
           ready,
           measure: measure || null,
-          url: link?.enabled ? marketplace(link.url) : null,
+          url: link?.enabled
+            ? marketplace(link.url)
+            : marketplace(v.meesho_url),
         };
       }),
     )
