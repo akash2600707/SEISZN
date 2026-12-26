@@ -179,14 +179,16 @@ for (const [path, [title, intro, rows]] of Object.entries(pages)) {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · SEISZN</title><meta name="description" content="${intro}"><link rel="canonical" href="https://seiszn.in${here}">
-<link rel="icon" href="/assets/instagram-logo.jpg"><link rel="stylesheet" href="/edit-v2/style.css?v=ig-logo-20261225"><link rel="stylesheet" href="/edit-v2/care.css?v=delivery"><link rel="stylesheet" href="/edit-v2/brand.css?v=wine-1">
+<meta name="theme-color" content="#183D32">
+<link rel="icon" href="/edit-v2/forest/icon.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/edit-v2/forest/touch.png"><link rel="stylesheet" href="/edit-v2/style.css?v=ig-logo-20261225"><link rel="stylesheet" href="/edit-v2/care.css?v=delivery"><link rel="stylesheet" href="/edit-v2/brand.css?v=forest-1">
 </head>
 <body><div class="note">Free shipping from ₹999 &nbsp; · &nbsp; Across India</div>
-<div class="carebar"><a href="/" class="logo">SEISZN</a><a href="/">Shop collection <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
+<div class="carebar"><a href="/" class="logo"><img class="brandName" src="/edit-v2/forest/wordmark.webp" alt="SEISZN" width="640" height="213" /></a><a href="/">Shop collection <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
 <main class="caremain"><div class="carecopy">
 <div class="eyebrow">${path === "about" ? "Our story" : path === "contact" ? "Get in touch" : "Customer care"}</div>
 <h1>${title}</h1><p class="carelead">${intro}</p>
-${path === "about" ? '<img class="careimage" src="/edit-v2/cover.webp" alt="SEISZN everyday collection">' : ""}
+${path === "about" ? '<img class="careimage" src="/edit-v2/forest/measure.webp" alt="A measuring tape and folded striped shirt">' : ""}
 ${rows.map(([heading, body]) => `<section><h2>${heading}</h2><p>${body}</p></section>`).join("")}
 <a class="carecta" href="${path === "about" ? "/" : "mailto:support@seiszn.in"}">${path === "about" ? "Shop the collection" : "Email support"} <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
 </div>

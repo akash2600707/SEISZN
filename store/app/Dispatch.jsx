@@ -203,7 +203,13 @@ export default function Dispatch() {
     return (
       <main className="authwrap">
         <a className="logo" href="/">
-          SEISZN
+          <img
+            className="brandName"
+            src="/edit-v2/forest/wordmark.webp"
+            alt="SEISZN"
+            width="640"
+            height="213"
+          />
         </a>
         <Login admin recover={recover} finish={() => reset(false)} who={who} />
         <a href="/" className="under">
@@ -376,7 +382,13 @@ function Console() {
     return (
       <main className="adminGate ops">
         <a className="logo" href="/">
-          SEISZN
+          <img
+            className="brandName"
+            src="/edit-v2/forest/wordmark.webp"
+            alt="SEISZN"
+            width="640"
+            height="213"
+          />
         </a>
         {step ? (
           <Pass onDone={() => run()} />
@@ -519,7 +531,13 @@ function Console() {
     <div className="ops shell">
       <aside className={menu ? "expanded" : ""}>
         <a className="wordmark" href="/">
-          SEISZN
+          <img
+            className="brandName"
+            src="/edit-v2/forest/wordmark.webp"
+            alt="SEISZN"
+            width="640"
+            height="213"
+          />
         </a>
         <button aria-label="Menu" className="toggle" onClick={() => U(!menu)}>
           {menu ? <X /> : <Menu />}
@@ -903,6 +921,13 @@ function Drawer({ title, close, children }) {
         close();
       }}
     >
+      <img
+        className="slipBrand"
+        src="/edit-v2/forest/signature.webp"
+        alt="SEISZN"
+        width="320"
+        height="107"
+      />
       <div className="drawerbar">
         <h2>{title}</h2>
         <button aria-label="Close" onClick={close}>

@@ -27,6 +27,7 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { fits, money, pack, shopImages } from "../lib/catalog";
+const campaign = ["grove", "bloom", "dusk"];
 const slides = [
   ["The everyday edit", "Everyday,", "reimagined.", "Shop the edit", "All"],
   ["Tops", "In full", "bloom.", "Shop tops", "Tops"],
@@ -496,7 +497,8 @@ export default function Store({
         amount: o.total * 100,
         currency: "INR",
         name: "SEISZN",
-        theme: { color: "#632536" },
+        image: new URL("/edit-v2/forest/icon.webp", location.origin).href,
+        theme: { color: "#183D32" },
         retry: { enabled: false },
         ...(customer
           ? {
@@ -773,7 +775,13 @@ export default function Store({
           </button>
         </div>
         <a className="logo" href="/">
-          SEISZN
+          <img
+            className="brandName"
+            src="/edit-v2/forest/wordmark.webp"
+            alt="SEISZN"
+            width="640"
+            height="213"
+          />
         </a>
         <div className="icons">
           <button
@@ -805,16 +813,15 @@ export default function Store({
           </button>
         </div>
       </header>
-      <section className={"hero s" + slide}>
+      <section className={"hero s" + slide} aria-label="Featured collections">
         <img
           key={slide}
           fetchPriority="high"
-          src={
-            slide === 0
-              ? "/edit-v2/cover.webp"
-              : products.find((v) => v.code === (slide === 1 ? 19 : 22))?.img ||
-                "/edit-v2/cover.webp"
-          }
+          src={`/edit-v2/forest/${campaign[slide]}.webp`}
+          onError={(e) => {
+            if (!e.currentTarget.src.endsWith("/edit-v2/cover.webp"))
+              e.currentTarget.src = "/edit-v2/cover.webp";
+          }}
           alt=""
         />
         <div className="copy" key={title[0]}>
@@ -926,18 +933,33 @@ export default function Store({
           empty("No matching styles. Try a different size or measurement.")}
       </main>
       <section className="fitbanner">
-        <Ruler size={36} />
-        <h2>Go beyond the label.</h2>
-        <p>Compare the measurements of a favourite top with our pieces.</p>
-        <button className="solid" onClick={() => open("Find my fit")}>
-          Find my fit <ArrowRight />
-        </button>
+        <img
+          src="/edit-v2/forest/measure.webp"
+          width="1100"
+          height="733"
+          loading="lazy"
+          alt="Measuring tape on a folded green striped shirt"
+        />
+        <div>
+          <Ruler size={36} />
+          <h2>Go beyond the label.</h2>
+          <p>Compare the measurements of a favourite top with our pieces.</p>
+          <button className="solid" onClick={() => open("Find my fit")}>
+            Find my fit <ArrowRight />
+          </button>
+        </div>
       </section>
       <footer className="shopfoot">
         <div className="footlinks">
           <div>
             <a className="logo" href="/">
-              SEISZN
+              <img
+                className="brandName"
+                src="/edit-v2/forest/wordmark.webp"
+                alt="SEISZN"
+                width="640"
+                height="213"
+              />
             </a>
             <p>Small-batch womenswear from Chennai.</p>
             <a href="mailto:support@seiszn.in">support@seiszn.in</a>
