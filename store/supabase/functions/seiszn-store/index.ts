@@ -65,6 +65,11 @@ async function data(
   });
   if (!r.ok) {
     let x = await r.json();
+    if (
+      x.code === "23505" &&
+      String(x.message).includes("seiszn_unique_variant_sku")
+    )
+      throw new Error("duplicate_sku");
     throw new Error(
       ["rate", "choice"].includes(x.message) ? x.message : "database",
     );
@@ -306,6 +311,10 @@ function validChange(b: Data) {
     case "inventory":
       return (
         item &&
+        (!("sku" in b) ||
+          (str(b.sku, 48, 1) &&
+            /^[a-z0-9_-]+$/i.test(b.sku) &&
+            str(b.oldSku, 48))) &&
         str(b.link, 700) &&
         (!b.link || /^https:\/\/(www\.)?meesho\.com\/[^\s\\]+$/i.test(b.link))
       );
@@ -318,7 +327,7 @@ function validChange(b: Data) {
         ["Dress", "Top", "Tunic", "Co-ord Set", "Shrug"].includes(b.category) &&
         str(b.color, 60, 2) &&
         str(b.size, 12, 1) &&
-        str(b.sku, 48, 2) &&
+        str(b.sku, 48, 1) &&
         /^[a-z0-9_-]+$/i.test(b.sku) &&
         str(b.file, 220, 4) &&
         /^[a-z0-9_-][a-zA-Z0-9._ -]+\.(jpg|jpeg|png|webp)$/i.test(b.file) &&
@@ -353,7 +362,7 @@ function validChange(b: Data) {
 }
 async function admin(b: Data, user: Data) {
   const select =
-    "select=id,order_no,status,customer_name,phone,email,address,city,state,pincode,subtotal,shipping,total,created_at,shiprocket_order_id,shiprocket_shipment_id,awb,courier,paid_at,ship_error,order_items(variant_id,product_title,color,size,price,qty),seiszn_sales!inner(method,fulfillment,payment_alert,last_failure_at,cod_fee,admin_note,case_kind,case_at,case_state,case_reply,refund_ref,sent_at,delivered_at,selection_at)";
+    "select=id,order_no,status,customer_name,phone,email,address,city,state,pincode,subtotal,shipping,total,created_at,shiprocket_order_id,shiprocket_shipment_id,awb,courier,paid_at,ship_error,order_items(variant_id,sku,product_title,color,size,price,qty),seiszn_sales!inner(method,fulfillment,payment_alert,last_failure_at,cod_fee,admin_note,case_kind,case_at,case_state,case_reply,refund_ref,sent_at,delivered_at,selection_at)";
   if (b.action === "shipCheck") {
     const check = await shiprocketConnection();
     if (!check.token) return json({ error: check.error }, 409);
@@ -406,6 +415,10 @@ async function admin(b: Data, user: Data) {
       ),
     });
   if (!uuid(b.id)) return json({ error: "Invalid selection." }, 400);
+  if (b.action === "orderMail") {
+    const events = await rpc("order_mail", { target: b.id, actor_id: user.id });
+    return json({ events });
+  }
   if (b.action === "address") {
     const [detail] = await data(
       "orders?select=phone,email,address,state,pincode,seiszn_sales!inner(method)&id=eq." +
@@ -416,7 +429,20 @@ async function admin(b: Data, user: Data) {
   if (operations.includes(b.action)) {
     if (!validChange(b))
       return json({ error: "Check the details before saving." }, 400);
-    const ok = await rpc("operate", { actor_id: user.id, b });
+    let ok;
+    try {
+      ok = await rpc("operate", { actor_id: user.id, b });
+    } catch (err) {
+      if (err instanceof Error && err.message === "duplicate_sku")
+        return json(
+          {
+            error:
+              "That SKU belongs to another variant. Choose a different SKU.",
+          },
+          409,
+        );
+      throw err;
+    }
     return ok
       ? json({ ok })
       : json(
@@ -494,7 +520,7 @@ async function admin(b: Data, user: Data) {
         shipping_is_billing: true,
         order_items: o.order_items.map((i: Data) => ({
           name: [i.product_title, i.color, i.size].filter(Boolean).join(" / "),
-          sku: i.variant_id,
+          sku: i.sku || i.variant_id,
           units: i.qty,
           selling_price: i.price,
         })),
@@ -566,6 +592,7 @@ Deno.serve(async (req) => {
         "list",
         "address",
         "stockroom",
+        "orderMail",
         "activity",
         "ship",
         "shipCheck",

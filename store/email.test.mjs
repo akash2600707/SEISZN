@@ -179,6 +179,13 @@ for (const kind of [
   "expired",
   "shipped",
   "delivered",
+  "return_request",
+  "return_approved",
+  "return_declined",
+  "return_received",
+  "cancel_request",
+  "cancel_declined",
+  "refund",
 ]) {
   record = {
     kind,
@@ -200,6 +207,37 @@ for (const kind of [
         : "orders") + "@seiszn.in",
   );
 }
+for (const kind of [
+  "cod",
+  "paid",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "expired",
+  "failed",
+  "refund",
+  "return_approved",
+  "return_request",
+  "return_received",
+  "return_declined",
+  "cancel_request",
+  "cancel_declined",
+]) {
+  record = {
+    kind,
+    no: "SZ999",
+    admin: true,
+    total: 468,
+    to: "admin@seiszn.in",
+    occurred: new Date().toISOString(),
+  };
+  assert.equal((await event()).status, 200);
+  assert.equal(sent.at(-1).to, "admin@seiszn.in");
+  assert(sent.at(-1).subject.includes("SEISZN admin"));
+  assert(sent.at(-1).text.includes("https://seiszn.in/admin/"));
+}
 delete env.GMAIL_APP_PASSWORD;
 assert.equal((await request("signup")).status, 503);
-console.log("PASS Gmail hooks and 11 transactional notices. SMTP mocked.");
+console.log(
+  "PASS Gmail hooks and customer and separate admin lifecycle notices. SMTP mocked.",
+);

@@ -60,12 +60,99 @@ update orders set status='paid',razorpay_payment_id='fixture' where order_no='SZ
     }
     assert.equal(await claim(), null);
   }
+  const run = async (sql, ...args) => (await db.query(sql, args)).rows;
+  await db.exec(`create table seiszn_owners(account_id uuid);
+    insert into seiszn_owners values(gen_random_uuid());
+    alter table seiszn_sales add column case_state text,add column case_kind text,add column refund_ref text;
+    create table refunds(order_id uuid,amount int,reference text);`);
+  await db.exec(
+    readFileSync("supabase/migrations/20261226161000_order_alerts.sql", "utf8"),
+  );
+  const jobs = async () =>
+    Number((await run("select count(*) n from net.jobs"))[0].n);
+  assert.equal(await jobs(), rows.length);
+  const id = crypto.randomUUID();
+  await run(
+    "insert into orders(id,order_no,status,email,total) values($1,'SZ125','pending','buyer@example.invalid',468)",
+    id,
+  );
+  async function pair(kind) {
+    const tickets = await run(
+      "select id,kind from seiszn_notifications.events where source_id=$1 and state='queued'",
+      id,
+    );
+    assert.deepEqual(
+      tickets.map((t) => t.kind).sort(),
+      [kind, "admin_" + kind].sort(),
+    );
+    for (const t of tickets) {
+      const claim = async () =>
+        (await run("select seiszn_mail_claim($1) e", t.id))[0].e;
+      const e = await claim();
+      assert.equal(e.kind, kind);
+      assert.equal(e.admin, t.kind.startsWith("admin_"));
+      assert.equal(e.to, e.admin ? "admin@seiszn.in" : "buyer@example.invalid");
+      if (kind === "refund") assert.equal(e.total, 421);
+      await run("select seiszn_mail_finish($1,$2)", t.id, e.admin);
+      assert.equal(await claim(), null);
+    }
+  }
+  await run("insert into seiszn_sales(order_id,method) values($1,'COD')", id);
+  await pair("cod");
+  const step = async (state, kind) => {
+    await run(
+      "update seiszn_sales set case_state=$2 where order_id=$1",
+      id,
+      state,
+    );
+    await pair(kind);
+  };
+  await run(
+    "update seiszn_sales set case_kind='Cancellation' where order_id=$1",
+    id,
+  );
+  await step("Requested", "cancel_request");
+  await step("Declined", "cancel_declined");
+  for (const kind of ["shipped", "delivered"]) {
+    await run("update orders set status=$2 where id=$1", id, kind);
+    await pair(kind);
+  }
+  await run(
+    "update seiszn_sales set case_kind='Damaged item' where order_id=$1",
+    id,
+  );
+  await step("Requested", "return_request");
+  await step("Return approved", "return_approved");
+  await step("Received", "return_received");
+  await run("insert into refunds values($1,421,'demo')", id);
+  await run("update seiszn_sales set refund_ref='demo' where order_id=$1", id);
+  await step("Refund recorded", "refund");
+  await run(
+    "update seiszn_sales set case_state='Refund recorded' where order_id=$1",
+    id,
+  );
+  const eventLog = (
+    await run(
+      "select seiszn_order_mail($1,account_id) e from seiszn_owners",
+      id,
+    )
+  )[0].e;
+  assert.equal(eventLog.length, 18);
+  assert.equal(eventLog.filter((e) => e.state === "accepted").length, 9);
+  assert(!JSON.stringify(eventLog).includes("@"));
+  assert.deepEqual(
+    (await run("select seiszn_order_mail($1,gen_random_uuid()) e", id))[0].e,
+    [],
+  );
+  const before = await jobs();
+  await db.exec("insert into auth.sessions(user_id) select id from auth.users");
+  assert.equal(await jobs(), before + 1);
   await db.exec(
     "drop function net.http_post(text,jsonb,jsonb,int);insert into auth.sessions(user_id) select id from auth.users;",
   );
   assert.equal(
     (await db.query("select count(*) as n from auth.sessions")).rows[0].n,
-    1,
+    2,
   );
   console.log(
     "PASS lifecycle tickets, duplicate and stale suppression, isolated mail outage",

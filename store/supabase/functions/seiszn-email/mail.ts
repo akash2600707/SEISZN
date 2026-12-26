@@ -37,12 +37,12 @@ export function envelope(m: Message) {
     .filter(Boolean)
     .join("\n\n");
   const html = `<!doctype html><html lang="en"><body style="background:#f9f6f1;color:#302421;margin:0;font:16px/1.6 Arial,sans-serif">
-    <div style="max-width:500px;margin:32px auto;padding:30px;background:white;border-top:4px solid #702c40">
-    <div style="font:26px Georgia,serif;letter-spacing:5px;color:#702c40">SEISZN</div>
+    <div style="max-width:500px;margin:32px auto;padding:30px;background:white;border-top:4px solid #183d32">
+    <div style="font:26px Georgia,serif;letter-spacing:5px;color:#183d32">SEISZN</div>
     <h1 style="font:30px/1.2 Georgia,serif;margin-top:32px">${escape(m.subject)}</h1>
     <p>${escape(m.body)}</p>
-    ${m.url && m.action ? `<p style="margin:26px 0"><a href="${escape(m.url)}" style="display:inline-block;padding:13px 22px;background:#702c40;color:white;text-decoration:none;border-radius:6px">${escape(m.action)}</a></p>` : ""}
-    <p style="font-size:13px;color:#706660">${escape(footer)}</p><p style="font-size:13px;color:#706660">SEISZN · Chennai, India · <a href="mailto:support@seiszn.in" style="color:#702c40">support@seiszn.in</a></p></div></body></html>`;
+    ${m.url && m.action ? `<p style="margin:26px 0"><a href="${escape(m.url)}" style="display:inline-block;padding:13px 22px;background:#183d32;color:white;text-decoration:none;border-radius:6px">${escape(m.action)}</a></p>` : ""}
+    <p style="font-size:13px;color:#706660">${escape(footer)}</p><p style="font-size:13px;color:#706660">SEISZN · Chennai, India · <a href="mailto:support@seiszn.in" style="color:#183d32">support@seiszn.in</a></p></div></body></html>`;
 
   const role = m.role || "support";
   const name = {
@@ -92,6 +92,7 @@ export function notice(data: {
   no?: string;
   total?: number;
   occurred: string;
+  admin?: boolean;
 }) {
   const { kind, to, no, total } = data;
   const time =
@@ -190,8 +191,90 @@ export function notice(data: {
         "The courier marked your order delivered. Contact us if you did not receive it.",
       ],
     ],
+    [
+      "cancel_request",
+      [
+        "Cancellation requested",
+        "We received your cancellation request. Your order is still active while we review it.",
+      ],
+    ],
+    [
+      "cancel_declined",
+      [
+        "Cancellation request declined",
+        "We couldn’t cancel this order. Open My orders to see our reply.",
+      ],
+    ],
+    [
+      "return_request",
+      [
+        "Return requested",
+        "We received your return request. Please keep your unpacking video and wait for our instructions before shipping the item.",
+      ],
+    ],
+    [
+      "return_approved",
+      [
+        "Return approved",
+        "We approved your return. Check My orders for the next steps. SEISZN covers eligible return shipping.",
+      ],
+    ],
+    [
+      "return_received",
+      [
+        "Returned item received",
+        "We received your return. We’ll send a separate confirmation when a refund is recorded.",
+      ],
+    ],
+    [
+      "return_declined",
+      [
+        "Return request declined",
+        "We couldn’t approve this return. Open My orders to read the reason or reply to this email for help.",
+      ],
+    ],
+    [
+      "refund",
+      [
+        "Refund recorded",
+        "SEISZN has recorded a refund of " +
+          amount +
+          " for order " +
+          no +
+          ". Please check your payment account. If the credit hasn’t appeared, reply to this email with your order number.",
+      ],
+    ],
   ]).get(kind);
   if (!copy) throw Error("Invalid event");
+  if (data.admin === true) {
+    if (to !== "admin@seiszn.in") throw Error("Invalid admin recipient");
+    const event =
+      kind === "cod"
+        ? "New COD order"
+        : kind === "paid"
+          ? "New prepaid order · payment received"
+          : copy[0];
+    return envelope({
+      to,
+      role: "orders",
+      subject: "SEISZN admin · " + event + " · " + no,
+      body:
+        event +
+        " for " +
+        no +
+        ". " +
+        (kind === "refund" ? "Refund" : "Order total") +
+        " " +
+        amount +
+        ". Recorded " +
+        time +
+        ".",
+      url: "https://seiszn.in/admin/",
+      action: "Open admin",
+      footer:
+        "Sign in to review this order and any actions needed. This is a separate store alert.",
+    });
+  }
   return envelope({
     to,
     role: "orders",

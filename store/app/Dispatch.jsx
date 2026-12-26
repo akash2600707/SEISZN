@@ -410,7 +410,7 @@ function Console() {
     (p.variants || []).map((v) => ({
       ...v,
       p,
-      sku: skuMap[v.id] || v.sku || "",
+      sku: v.sku || skuMap[v.id] || "",
       state: !p.active
         ? "Hidden"
         : !v.stock
@@ -938,6 +938,94 @@ function Drawer({ title, close, children }) {
     </dialog>
   );
 }
+const mailLabels = {
+  cod: "COD confirmed",
+  paid: "Payment received",
+  failed: "Payment failed",
+  expired: "Reservation expired",
+  cancelled: "Order cancelled",
+  shipped: "Shipped",
+  delivered: "Delivered",
+  cancel_request: "Cancellation requested",
+  cancel_declined: "Cancellation declined",
+  return_request: "Return requested",
+  return_declined: "Return declined",
+  return_approved: "Return approved",
+  return_received: "Return received",
+  refund: "Refund recorded",
+};
+function MailHistory({ id }) {
+  const [events, setEvents] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  async function refresh() {
+    setLoading(true);
+    setError(false);
+    try {
+      const data = await api({ action: "orderMail", id });
+      if (!Array.isArray(data.events)) throw Error("Missing history");
+      setEvents(data.events);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <details
+      className="casebox mailHistory"
+      onToggle={(e) => {
+        if (e.currentTarget.open && !loading) refresh();
+      }}
+    >
+      <summary>Order emails</summary>
+      <p>Last 30 days. Gmail acceptance does not confirm inbox delivery.</p>
+      {error && (
+        <p role="alert" className="err">
+          Couldn’t load the email history. Try again.
+        </p>
+      )}
+      <div aria-live="polite">
+        {!error && events?.length === 0 && (
+          <small>No email events recorded.</small>
+        )}
+        {!error &&
+          events?.map((e) => (
+            <div key={e.recipient + e.kind} className="sumrow">
+              <div>
+                <b>{mailLabels[e.kind] || e.kind}</b>
+                <small>
+                  {e.recipient} · {day(e.time)}
+                </small>
+              </div>
+              <span
+                className={
+                  "badge " +
+                  (e.state === "accepted"
+                    ? "good"
+                    : e.state === "failed"
+                      ? "bad"
+                      : "warm")
+                }
+              >
+                {{
+                  accepted: "Gmail accepted",
+                  failed: "Failed",
+                  sending: "Sending",
+                  queued: "Queued",
+                  unconfirmed: "Unconfirmed",
+                  skipped: "Skipped",
+                }[e.state] || "Unknown"}
+              </span>
+            </div>
+          ))}
+      </div>
+      <button className="secondary" disabled={loading} onClick={refresh}>
+        {loading ? "Checking…" : "Refresh email status"}
+      </button>
+    </details>
+  );
+}
 function Order({ o, ship, run, busy }) {
   const s = sale(o),
     id = o.id;
@@ -1010,7 +1098,7 @@ function Order({ o, ship, run, busy }) {
             <div>
               {i.qty} × {i.product_title}
               <small>
-                {i.color} / {i.size} · {skuMap[i.variant_id] || ""}
+                {i.color} / {i.size} · {i.sku || skuMap[i.variant_id] || ""}
               </small>
             </div>
             <b>{money(i.price * i.qty)}</b>
@@ -1033,6 +1121,7 @@ function Order({ o, ship, run, busy }) {
         </div>
       </div>
       <div className="noPrint">
+        <MailHistory id={id} />
         {s.selection_at && (
           <small>Size and colour confirmed · {day(s.selection_at)}</small>
         )}
@@ -1302,9 +1391,9 @@ function Product({ v, run, busy }) {
         <Field
           name="sku"
           label="SKU"
-          minLength={2}
+          minLength={1}
           maxLength={48}
-          pattern="[a-zA-Z0-9_\x2d]+"
+          pattern={"[a-zA-Z0-9_\\-]+"}
         />
         <Field
           name="file"
@@ -1361,10 +1450,12 @@ function Product({ v, run, busy }) {
       </p>
       <form
         onSubmit={submit((f) => {
-          if (confirm("Update stock, price and product link for this variant?"))
+          const sku = value(f, "sku");
+          if (confirm("Save changes to this colour and size?"))
             run({
               action: "inventory",
               id: v.id,
+              ...(sku !== v.sku ? { sku, oldSku: v.sku } : {}),
               stock: Number(f.get("stock")),
               price: Number(f.get("price")),
               link: value(f, "link"),
@@ -1374,6 +1465,21 @@ function Product({ v, run, busy }) {
             });
         })}
       >
+        <Field
+          name="sku"
+          label="SKU"
+          defaultValue={v.sku}
+          maxLength={48}
+          pattern={"[a-zA-Z0-9_\\-]+"}
+          placeholder="e.g. SZ-S022-DWN-L"
+          autoComplete="off"
+          required={!!v.sku}
+          title="Use letters, numbers, hyphens or underscores."
+        />
+        <small>
+          Unique to this colour and size. Use letters, numbers, hyphens or
+          underscores.
+        </small>
         <Pricing v={v} />
         <Field
           name="link"

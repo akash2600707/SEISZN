@@ -23,8 +23,9 @@ export function catalogue(rows, links = {}, base = "") {
   return rows
     .flatMap((p) =>
       p.variants.map((v) => {
-        const sku = photos[v.id] || v.sku,
-          code = Number(sku?.slice(4, 7)),
+        const sku = v.sku || photos[v.id],
+          photoCode = photos[v.id] || sku,
+          code = Number(photoCode?.slice(4, 7)),
           size = v.size?.trim().toUpperCase() || "Size pending";
         const chart = p.size_chart,
           measure =
@@ -35,8 +36,8 @@ export function catalogue(rows, links = {}, base = "") {
           ? (base || shopImages).replace(/\/$/, "") +
             "/" +
             encodeURIComponent(file)
-          : sku
-            ? "/" + sku + ".webp"
+          : photoCode
+            ? "/" + photoCode + ".webp"
             : null;
         const ready = !!img && size !== "Size pending" && v.price > 0;
         const link = links[v.id];
@@ -44,6 +45,7 @@ export function catalogue(rows, links = {}, base = "") {
           id: v.id,
           group: p.id,
           sku,
+          photoCode,
           code,
           title: p.title.replace(/^Women['’]s /, ""),
           type: p.type,

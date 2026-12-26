@@ -29,6 +29,7 @@ create function set_stock(uuid,int,text) returns int language sql as $$update va
     "20261225000000_seiszn_checkout",
     "20261226000000_account_orders",
     "20261226020000_store_operations",
+    "20261226160000_edit_sku",
   ])
     await db.exec(file(f));
   const call = async (b, u = uid) =>
@@ -75,6 +76,27 @@ create function set_stock(uuid,int,text) returns int language sql as $$update va
       oldActive: true,
     }),
   );
+  const edit = {
+    ...v,
+    stock: 4,
+    oldStock: 4,
+    oldPrice: 409,
+    oldSku: "",
+    sku: "TOP-1",
+  };
+  await assert.rejects(call(edit, account), /access/);
+  assert.equal(await call({ ...edit, sku: "BAD SKU" }), false);
+  assert.equal(await call(edit), true);
+  assert.equal(await call({ ...edit, sku: "STALE" }), false);
+  await assert.rejects(
+    call({ ...edit, oldSku: "TOP-1", sku: "q1", stock: 22 }),
+    /seiszn_unique_variant_sku/,
+  );
+  assert.deepEqual(
+    await q("select sku,stock from variants where id=$1", variant),
+    { sku: "TOP-1", stock: 4 },
+  );
+  assert.ok(await call({ ...edit, oldSku: "TOP-1", sku: "NEW-SKU" }));
   const b = {
     id: crypto.randomUUID(),
     customer: {
@@ -97,6 +119,19 @@ create function set_stock(uuid,int,text) returns int language sql as $$update va
   await assert.rejects(buy(), /choice/);
   b.items[0].color = "Sky";
   const o = await buy();
+  assert.ok(
+    await call({
+      ...edit,
+      stock: 3,
+      oldStock: 3,
+      oldSku: "NEW-SKU",
+      sku: "AFTER-ORDER",
+    }),
+  );
+  assert.equal(
+    (await q("select sku from order_items where order_id=$1", o.id)).sku,
+    "NEW-SKU",
+  );
   const act = (action, data = {}) => call({ action, id: o.id, ...data });
   const request = async (kind, receipt = b.id) =>
     (

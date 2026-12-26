@@ -15,3 +15,9 @@ ImprovMX handles inbound forwarding. Outbound messages use Gmail with the verifi
 The mail event trigger submits an opaque ticket to pg_net after commit. Delivery attempts do not change the order or block login on provider failure. Session deletion generates a session-ended notification and may include server session revocations. The event handler ignores outdated payment attempts and duplicate claims. An expired or failed event is not automatically resent. Check aggregate counts by kind and state in seiszn_notifications.events, including queued rows older than five minutes. Check function logs for configuration errors. Avoid sharing email links, access credentials or raw hook payloads.
 
 From store, run node email.test.mjs and node notices.test.mjs after installing dev dependencies. These use mocked SMTP, pg_net and an isolated local database. They do not send emails.
+
+## Order notifications
+
+Deploy the email handler before applying the order alerts migration. New order transitions queue independent customer and admin@seiszn.in notices. Account notices remain private. COD placement, verified payment, failed or expired payment, shipping, delivery, cancellation, returns and recorded refunds use the store's own state changes. A refund notice requires a matching positive refund record and reference. Recording a refund does not move funds.
+
+In Admin → Orders, open an order and expand Order emails for the last 30 days of delivery attempts. Refresh to see changes. Gmail accepted means SMTP accepted the message. When the recipient forwards back to the sending mailbox, check Sent as well as Inbox. There is no historical resend.

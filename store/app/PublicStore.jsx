@@ -80,7 +80,7 @@ function Garment({ v, loading = "eager" }) {
     v.img,
     v.img?.startsWith("/catalog/") &&
       shopImages + "/" + v.img.split("/").at(-1),
-    v.sku && "/edit-v2/" + v.sku + ".webp",
+    v.photoCode && "/edit-v2/" + v.photoCode + ".webp",
   ].filter(Boolean);
   return sources[failed] ? (
     <img

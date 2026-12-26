@@ -310,6 +310,7 @@ for (const action of [
   "activity",
   "address",
   "stockroom",
+  "orderMail",
   "dispatch",
   "caseUpdate",
   "cancel",

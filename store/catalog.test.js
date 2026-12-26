@@ -72,3 +72,15 @@ test("no anonymous admin or unconfigured orders", async () => {
   assert.equal(authorized(""), false);
   await assert.rejects(checkout({}));
 });
+
+test("saved SKU overrides the original photo code without changing the image", () => {
+  const original = products.find((v) => v.code === 22);
+  const data = structuredClone(rows);
+  data.flatMap((p) => p.variants).find((v) => v.id === original.id).sku =
+    "EDITED-123";
+  const current = catalogue(data).find((v) => v.id === original.id);
+  assert.equal(current.sku, "EDITED-123");
+  assert.equal(current.img, original.img);
+  assert.equal(current.photoCode, original.photoCode);
+  assert.equal(current.code, 22);
+});
