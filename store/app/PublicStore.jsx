@@ -27,9 +27,50 @@ import {
   ZoomIn,
 } from "lucide-react";
 import { fits, money, pack, shopImages } from "../lib/catalog";
+const collections = [
+  ["Dresses", "dresses", "S01301.jpg"],
+  ["Tops", "tops", "S02702.jpg"],
+  ["Tunics", "tunics", "S02403.jpg"],
+  ["Layers & sets", "sets", "S0401.webp"],
+];
+function shopHash(category) {
+  const slug = collections.find(([name]) => name === category)?.[1];
+  return slug ? "#shop/" + slug : "#shop";
+}
+function currentCollection() {
+  if (location.hash === "#shop") return "All";
+  return (
+    collections.find(([name]) => shopHash(name) === location.hash)?.[0] || ""
+  );
+}
+function homeSelection(products) {
+  const available = products.filter((v) => v.ready && v.stock > 0);
+  // Preserve editorial order, promoting an available colour if the first is sold out.
+  const unique = available.filter(
+    (v, i) => available.findIndex((x) => x.group === v.group) === i,
+  );
+  const tiles = collections.flatMap(([name, , filename]) => {
+    const matches = unique.filter((v) => v.category === name);
+    const item =
+      matches.find((v) => v.img.endsWith("/" + filename)) || matches[0];
+    return item ? [item] : [];
+  });
+  const remaining = unique.filter((v) => !tiles.includes(v));
+  const picks = [];
+  for (const category of ["Tunics", "Dresses", "Tops", "Tunics"]) {
+    const candidate = remaining.find(
+      (v) => v.category === category && !picks.includes(v),
+    );
+    if (candidate) picks.push(candidate);
+  }
+  return {
+    tiles,
+    picks: [...new Set([...picks, ...remaining, ...tiles])].slice(0, 4),
+  };
+}
 const campaign = ["grove", "bloom", "dusk"];
 const slides = [
-  ["The everyday edit", "Everyday,", "reimagined.", "Shop the edit", "All"],
+  ["The everyday edit", "Everyday,", "reimagined.", "Shop collection", "All"],
   ["Tops", "In full", "bloom.", "Shop tops", "Tops"],
   ["Tunics", "A softer", "silhouette.", "Shop tunics", "Tunics"],
 ];
@@ -128,7 +169,8 @@ export default function Store({
   const { who, recover, reset } = useLogin();
   const [history, setHistory] = useState([]),
     [loading, load] = useState(false);
-  const [cat, C] = useState("All"),
+  const [catalogOpen, setCatalogOpen] = useState(() => !!currentCollection());
+  const [cat, C] = useState(() => currentCollection() || "All"),
     [slide, S] = useState(0),
     [panel, P] = useState(
       /^\/account(\/|$)/.test(location.pathname)
@@ -247,6 +289,11 @@ export default function Store({
   const list = filtered.filter(
     (v, i) => filtered.findIndex((p) => p.group === v.group) === i,
   );
+  const { tiles, picks } = React.useMemo(
+    () => homeSelection(products),
+    [products],
+  );
+  const cards = catalogOpen ? list : picks;
   const items = products.filter((v) => bag[v.id] > 0),
     count = items.reduce((a, v) => a + bag[v.id], 0),
     subtotal = items.reduce((a, v) => a + v.price * bag[v.id], 0);
@@ -270,15 +317,33 @@ export default function Store({
     A(false);
     F(null);
   }
-  function shop(c) {
-    if (c) {
+  useEffect(() => {
+    function restore() {
+      const category = currentCollection();
       clear();
-      C(c);
+      C(category || "All");
+      setCatalogOpen(!!category);
     }
+    window.addEventListener("hashchange", restore);
+    return () => window.removeEventListener("hashchange", restore);
+  }, []);
+  function updateCollection(category) {
+    const hash = shopHash(category);
+    if (location.hash !== hash) {
+      const action = catalogOpen ? "replaceState" : "pushState";
+      window.history[action]({}, "", "/" + hash);
+    }
+    setCatalogOpen(true);
+    C(category);
+  }
+  function shop(c) {
+    if (c) clear();
     open("");
-    requestAnimationFrame(() =>
-      document.getElementById("edit").scrollIntoView(),
-    );
+    updateCollection(c || cat);
+    requestAnimationFrame(() => {
+      document.getElementById("edit")?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
   }
   function view(v) {
     V(v);
@@ -813,89 +878,142 @@ export default function Store({
           </button>
         </div>
       </header>
-      <section className={"hero s" + slide} aria-label="Featured collections">
-        <img
-          key={slide}
-          fetchPriority="high"
-          src={`/edit-v2/forest/${campaign[slide]}.webp`}
-          onError={(e) => {
-            if (!e.currentTarget.src.endsWith("/edit-v2/cover.webp"))
-              e.currentTarget.src = "/edit-v2/cover.webp";
-          }}
-          alt=""
-        />
-        <div className="copy" key={title[0]}>
-          <small>
-            <i />
-            {title[0]}
-          </small>
-          <h1>
-            {title[1]}
-            <br />
-            <em>{title[2]}</em>
-          </h1>
-          <div className="actions">
-            <button className="light" onClick={() => shop(title[4])}>
-              {title[3]}
+      {!catalogOpen && (
+        <section className={"hero s" + slide} aria-label="Featured collections">
+          <img
+            key={slide}
+            fetchPriority="high"
+            src={`/edit-v2/forest/${campaign[slide]}.webp`}
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith("/edit-v2/cover.webp"))
+                e.currentTarget.src = "/edit-v2/cover.webp";
+            }}
+            alt=""
+          />
+          <div className="copy" key={title[0]}>
+            <small>
+              <i />
+              {title[0]}
+            </small>
+            <h1>
+              {title[1]}
+              <br />
+              <em>{title[2]}</em>
+            </h1>
+            <div className="actions">
+              <button className="light" onClick={() => shop(title[4])}>
+                {title[3]}
+                <ArrowRight size={19} />
+              </button>
+              <button className="under" onClick={() => open("Find my fit")}>
+                Find my fit <Ruler size={17} />
+              </button>
+            </div>
+          </div>
+          <div className="pager">
+            <span>0{slide + 1}</span>
+            <i>
+              <b style={{ width: ((slide + 1) * 100) / 3 + "%" }} />
+            </i>
+            03
+            <button
+              aria-label="Previous slide"
+              onClick={() => S((slide + 2) % 3)}
+            >
+              <ArrowLeft size={19} />
+            </button>
+            <button aria-label="Next slide" onClick={() => S((slide + 1) % 3)}>
               <ArrowRight size={19} />
             </button>
-            <button className="under" onClick={() => open("Find my fit")}>
-              Find my fit <Ruler size={17} />
-            </button>
           </div>
-        </div>
-        <div className="pager">
-          <span>0{slide + 1}</span>
-          <i>
-            <b style={{ width: ((slide + 1) * 100) / 3 + "%" }} />
-          </i>
-          03
-          <button
-            aria-label="Previous slide"
-            onClick={() => S((slide + 2) % 3)}
-          >
-            <ArrowLeft size={19} />
-          </button>
-          <button aria-label="Next slide" onClick={() => S((slide + 1) % 3)}>
-            <ArrowRight size={19} />
-          </button>
-        </div>
-      </section>
-      <main id="edit">
-        <div className="line heading">
-          <h2>
-            {fit ? "Your fit edit" : query ? "Search results" : "Shop the edit"}
-          </h2>
-          <div className="tabs">
-            {categories.map((c) => (
-              <button
-                key={c}
-                className={cat === c ? "on" : ""}
-                onClick={() => C(c)}
-              >
-                {c}{" "}
-                {c === "All" ? (
-                  <span>({new Set(products.map((v) => v.group)).size})</span>
-                ) : null}
+        </section>
+      )}
+      <main
+        id="edit"
+        className={catalogOpen ? "catalogView" : "homeView"}
+        tabIndex={-1}
+      >
+        {catalogOpen ? (
+          <>
+            <a className="homeLink" href="/">
+              <ArrowLeft size={16} /> Home
+            </a>
+            <div className="line heading">
+              <h1>
+                {fit
+                  ? "Your fit edit"
+                  : query
+                    ? "Search results"
+                    : "Collection"}
+              </h1>
+              <div className="tabs">
+                {categories.map((c) => (
+                  <button
+                    key={c}
+                    aria-pressed={cat === c}
+                    className={cat === c ? "on" : ""}
+                    onClick={() => updateCollection(c)}
+                  >
+                    {c}{" "}
+                    {c === "All" ? (
+                      <span>
+                        ({new Set(products.map((v) => v.group)).size})
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+              </div>
+              <button className="filter" onClick={() => open("Filters")}>
+                <SlidersHorizontal size={16} />
+                Filters{size || price || avail ? " •" : ""}
               </button>
-            ))}
-          </div>
-          <button className="filter" onClick={() => open("Filters")}>
-            <SlidersHorizontal size={16} />
-            Filters{size || price || avail ? " •" : ""}
-          </button>
-        </div>
-        {filters && (
-          <p className="result">
-            {list.length} styles {size} {query && "· “" + query + "”"}{" "}
-            {fit && "· Within 1″ of your target measurements"}{" "}
-            <button className="under" onClick={clear}>
-              Clear all
-            </button>
-          </p>
+            </div>
+            {filters && (
+              <p className="result">
+                {list.length} styles {size} {query && "· “" + query + "”"}{" "}
+                {fit && "· Within 1″ of your target measurements"}{" "}
+                <button className="under" onClick={() => shop("All")}>
+                  Clear all
+                </button>
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            {tiles.length > 0 && (
+              <section className="categoryShelf" aria-labelledby="byCategory">
+                <div className="line shelfHead">
+                  <h2 id="byCategory">Shop by category</h2>
+                  <button className="seeMore" onClick={() => shop("All")}>
+                    View all <ArrowRight size={18} />
+                  </button>
+                </div>
+                <div className="categoryPhotos">
+                  {tiles.map((v) => (
+                    <button
+                      className="categoryLink"
+                      key={v.category}
+                      onClick={() => shop(v.category)}
+                      aria-label={"Shop " + v.category}
+                    >
+                      <Garment v={v} loading="lazy" />
+                      <span>
+                        {v.category}
+                        <ArrowRight aria-hidden="true" />
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+            <div className="shelfHead">
+              <small>Selected in Chennai</small>
+              <h2>The SEISZN edit</h2>
+            </div>
+          </>
         )}
         <div className="grid">
-          {list.map((v, i) => (
+          {cards.map((v, i) => (
             <article key={v.id}>
               <div className="photo">
                 <button className="pic" onClick={() => view(v)}>
@@ -929,8 +1047,19 @@ export default function Store({
             </article>
           ))}
         </div>
-        {!list.length &&
+        {catalogOpen &&
+          !list.length &&
           empty("No matching styles. Try a different size or measurement.")}
+        {!catalogOpen && (
+          <>
+            {!picks.length && (
+              <p>Check the full collection for current availability.</p>
+            )}
+            <button className="solid browseAll" onClick={() => shop("All")}>
+              Shop all styles <ArrowRight size={18} />
+            </button>
+          </>
+        )}
       </main>
       <section className="fitbanner">
         <img
@@ -949,6 +1078,71 @@ export default function Store({
           </button>
         </div>
       </section>
+      {!catalogOpen && (
+        <section className="homeCare" aria-labelledby="shoppingNotes">
+          <div>
+            <small>SEISZN · Chennai</small>
+            <h2 id="shoppingNotes">Before you order</h2>
+            <p>
+              We pick small batches of womenswear in Chennai and measure each
+              piece by hand. Check the size and colour on the product page
+              before adding it to your bag.
+            </p>
+            <a href="/about/" className="seeMore">
+              About SEISZN <ArrowRight size={16} />
+            </a>
+          </div>
+          <div className="questions">
+            <details>
+              <summary>When will my order arrive?</summary>
+              <p>
+                We dispatch in 1–2 working days. Delivery usually takes another
+                3–7 working days. Check your PIN code for a more specific
+                estimate.
+              </p>
+              <button
+                className="seeMore"
+                onClick={() => open("Delivery estimate")}
+              >
+                Check delivery <Truck size={17} />
+              </button>
+            </details>
+            <details>
+              <summary>How much do shipping and COD cost?</summary>
+              <p>
+                Shipping is ₹59, or free on orders of ₹999 and above. Cash on
+                delivery adds ₹30, including on orders with free shipping.
+              </p>
+              <a href="/policies/shipping/" className="seeMore">
+                Shipping policy <ArrowRight size={16} />
+              </a>
+            </details>
+            <details>
+              <summary>What can I return?</summary>
+              <p>
+                For a wrong, damaged or defective item, email us within 7 days
+                of delivery with your order number and unpacking video. We cover
+                eligible return shipping. Please check your measurements before
+                ordering, as fit and colour preferences aren’t covered.
+              </p>
+              <a href="/policies/returns/" className="seeMore">
+                Returns and refunds <ArrowRight size={16} />
+              </a>
+            </details>
+            <details>
+              <summary>Need help choosing a size?</summary>
+              <p>
+                Lay a favourite top flat and measure from one underarm to the
+                other. Double that width for the bust measurement in inches,
+                then compare it with our size chart.
+              </p>
+              <a className="seeMore" href="/contact/">
+                Contact us <ArrowRight size={16} />
+              </a>
+            </details>
+          </div>
+        </section>
+      )}
       <footer className="shopfoot">
         <div className="footlinks">
           <div>
@@ -1047,6 +1241,18 @@ export default function Store({
               </button>
             </div>
           )}
+          {panel === "Delivery estimate" && (
+            <>
+              <p>
+                Check delivery for one piece. Your final estimate updates in
+                checkout based on your bag and payment method.
+              </p>
+              <Estimate pin={pin} setPin={setPin} />
+              <button className="solid" onClick={() => shop("All")}>
+                Shop all styles <ArrowRight size={16} />
+              </button>
+            </>
+          )}
           {panel === "Shopping guide" && (
             <>
               <h3>How we measure</h3>
@@ -1081,6 +1287,7 @@ export default function Store({
                 value={query}
                 onChange={(e) => {
                   clear();
+                  if (catalogOpen) updateCollection("All");
                   Q(e.target.value);
                 }}
               />
@@ -1131,7 +1338,13 @@ export default function Store({
               <button className="solid" onClick={() => shop()}>
                 Show {list.length} styles
               </button>
-              <button className="under" onClick={clear}>
+              <button
+                className="under"
+                onClick={() => {
+                  clear();
+                  updateCollection("All");
+                }}
+              >
                 Reset filters
               </button>
             </>
@@ -1142,9 +1355,8 @@ export default function Store({
                 e.preventDefault();
                 let f = Object.fromEntries(new FormData(e.currentTarget));
                 H(f);
-                clear();
+                shop("All");
                 F(f);
-                shop();
               }}
             >
               <p>
