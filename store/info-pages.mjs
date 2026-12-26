@@ -179,7 +179,8 @@ for (const [path, [title, intro, rows]] of Object.entries(pages)) {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · SEISZN</title><meta name="description" content="${intro}"><link rel="canonical" href="https://seiszn.in${here}">
-<link rel="icon" href="/assets/instagram-logo.jpg"><link rel="stylesheet" href="/edit-v2/style.css?v=ig-logo-20261225"><link rel="stylesheet" href="/edit-v2/care.css?v=delivery"></head>
+<link rel="icon" href="/assets/instagram-logo.jpg"><link rel="stylesheet" href="/edit-v2/style.css?v=ig-logo-20261225"><link rel="stylesheet" href="/edit-v2/care.css?v=delivery"><link rel="stylesheet" href="/edit-v2/brand.css?v=wine-1">
+</head>
 <body><div class="note">Free shipping from ₹999 &nbsp; · &nbsp; Across India</div>
 <div class="carebar"><a href="/" class="logo">SEISZN</a><a href="/">Shop collection <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
 <main class="caremain"><div class="carecopy">

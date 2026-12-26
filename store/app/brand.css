@@ -1,0 +1,365 @@
+/* SEISZN · wine, blush and ivory */
+@media screen {
+  body {
+    --wine: #671d38;
+    --merlot: #481329;
+    --petal: #f2c8c3;
+    --blush: #f7e5e1;
+    --ivory: #fff8ef;
+    --silk: #fff2eb;
+    --ink: #361c28;
+    --muted: #694954;
+    --border: #d8b8b8;
+    color: var(--ink);
+    background: var(--blush);
+    accent-color: var(--wine);
+  }
+  ::selection {
+    background: var(--wine);
+    color: var(--ivory);
+  }
+  :focus-visible {
+    outline: 2px solid #af4964;
+    outline-offset: 3px;
+  }
+  p {
+    color: var(--muted);
+  }
+  .note {
+    color: var(--merlot);
+    background: var(--petal);
+    font-weight: 550;
+  }
+  header,
+  .carebar {
+    background: var(--wine);
+    color: var(--ivory);
+    border: none;
+  }
+  .carebar a:last-child {
+    color: var(--ivory);
+  }
+  header sup {
+    background: var(--petal);
+    color: var(--merlot);
+    font-weight: 700;
+  }
+  header :focus-visible,
+  .shopfoot :focus-visible,
+  .hero :focus-visible,
+  .carebar :focus-visible {
+    outline-color: var(--petal);
+  }
+  .logo::before {
+    box-shadow: 0 0 0 1px #e8b8b891;
+  }
+  .hero {
+    color: var(--ivory);
+  }
+  .hero:after {
+    background: linear-gradient(
+      90deg,
+      #36091f9c,
+      #4e142434 44%,
+      transparent 68%
+    );
+  }
+  .hero.s1 {
+    background: var(--wine);
+  }
+  .hero.s2 {
+    background: var(--merlot);
+  }
+  .hero .light {
+    background: var(--ivory);
+    color: var(--merlot);
+  }
+  .hero .light:hover {
+    background: var(--petal);
+  }
+  .copy small {
+    color: #ffe3cf;
+  }
+  .heading h2,
+  .carecopy h1,
+  .carecopy h2,
+  .loginbox h3,
+  .identity h3 {
+    color: var(--wine);
+  }
+  .tabs button {
+    color: var(--muted);
+  }
+  .tabs .on {
+    color: var(--wine);
+    border-bottom-width: 2px;
+  }
+  .filter {
+    background: var(--wine);
+    color: var(--ivory);
+    border-color: var(--wine);
+    border-radius: 5px;
+  }
+  #edit .grid {
+    gap: clamp(20px, 2.3vw, 36px) 1.45vw;
+  }
+  .grid article {
+    --pad: clamp(12px, 1.1vw, 20px);
+    min-width: 0;
+    background: var(--ivory);
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 1px #65253918,
+      0 3px 10px #51203a06;
+    padding-bottom: var(--pad);
+  }
+  .grid .photo {
+    border-radius: 10px 10px 0 0;
+    background: #ead4cf;
+  }
+  .photo .heart,
+  .quick,
+  .big svg {
+    background: #fff8eff5;
+    color: var(--wine);
+  }
+  .photo .liked,
+  .quick:hover {
+    background: var(--wine);
+    color: var(--ivory);
+    opacity: 1;
+  }
+  .photo .liked svg {
+    fill: currentColor;
+    stroke: currentColor;
+  }
+  .photo small {
+    color: var(--merlot);
+    background: var(--ivory);
+    letter-spacing: 0.12em;
+  }
+  .grid article > :not(.photo) {
+    margin-inline: var(--pad);
+  }
+  .grid .info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: start;
+    gap: 10px;
+    margin-block: var(--pad) 0;
+    line-height: 1.35;
+  }
+  .grid .info button {
+    min-width: 0;
+    min-height: 2.7em;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+    font-weight: 550;
+  }
+  .grid .info b {
+    display: block;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    font-weight: 700;
+    color: var(--wine);
+    margin: 0;
+  }
+  .grid article p {
+    margin-block: 6px 0;
+  }
+  .grid .options {
+    min-height: 24px;
+    margin-top: 5px;
+    font-weight: 600;
+  }
+  .grid .out {
+    max-width: calc(100% - 2 * var(--pad));
+  }
+  .fitbanner,
+  .empty {
+    background: var(--petal);
+    color: var(--merlot);
+  }
+  .fitbanner p,
+  .empty p {
+    color: #603143;
+  }
+  .solid {
+    background: var(--wine);
+    color: var(--ivory);
+  }
+  .solid:hover:not(:disabled),
+  .filter:hover {
+    background: var(--merlot);
+    opacity: 1;
+  }
+  .shopfoot,
+  .carebase {
+    background: var(--merlot);
+    color: var(--ivory);
+  }
+  .shopfoot .footlinks h3,
+  .shopfoot .footline,
+  .shopfoot .footlinks p {
+    color: #efc6c7;
+  }
+  .shopfoot .footline {
+    border-color: #ffdfd23d;
+  }
+  .shopfoot .footline span {
+    color: inherit;
+  }
+  .shopfoot .partners,
+  .infoPartners .partners {
+    background: var(--ivory);
+    color: var(--muted);
+    padding: 18px clamp(15px, 2vw, 34px);
+    border: 0;
+    border-radius: 8px;
+  }
+  .partners > div > span {
+    color: var(--muted);
+  }
+  .carebase,
+  .carebase a {
+    color: var(--ivory);
+  }
+  .carecopy p {
+    color: #523340;
+  }
+  .carecopy section {
+    border-color: var(--border);
+  }
+  .caremain aside a {
+    color: var(--wine);
+  }
+  dialog,
+  .panel,
+  .bar {
+    background: var(--silk);
+    color: var(--ink);
+  }
+  .panel .bar {
+    background: var(--wine);
+    color: var(--ivory);
+    margin-inline: -30px;
+    padding-inline: 30px;
+    border: 0;
+  }
+  .panel .bar :focus-visible {
+    outline-color: var(--petal);
+  }
+  dialog::backdrop {
+    background: #2b0d1c80;
+  }
+  .panel .chart,
+  .fitcheck,
+  .choices .picked,
+  .panel .payChoice:has(:checked) {
+    background: var(--blush);
+  }
+  .panel .fitcheck,
+  .panel .chart {
+    border: 1px solid #e8cbc8;
+  }
+  .panel .big {
+    background: #eedbd4;
+  }
+  .panel .choices button,
+  .ordercard,
+  .panel .payChoice,
+  .pinQuote,
+  .authwrap .loginbox {
+    background: var(--ivory);
+  }
+  .panel .choices .picked {
+    background: var(--petal);
+  }
+  .panel .pinHeader,
+  .panel h3 {
+    color: var(--wine);
+  }
+  .authwrap .loginbox {
+    border-radius: 12px;
+    box-shadow: 0 10px 32px #5311240c;
+  }
+  .authwrap > .logo {
+    color: var(--merlot);
+  }
+  .ops {
+    --paper: var(--ivory);
+    --ink: #361c28;
+    --dim: #6e505b;
+    --line: #e5cdc7;
+  }
+  .ops.shell {
+    background: var(--blush);
+  }
+  .ops aside {
+    background: var(--merlot);
+  }
+  .ops .metrics button:first-child {
+    background: var(--wine);
+  }
+  .ops .opstop h1,
+  .ops h2 {
+    color: var(--wine);
+  }
+  .ops .secondary,
+  .ops dialog,
+  .ops .drawerbar {
+    background: var(--ivory);
+  }
+  .ops .contactGroup[open],
+  .ops .ordrow:hover,
+  .ops .varrow:hover {
+    background: var(--silk);
+  }
+}
+@media screen and (max-width: 760px) {
+  .hero:after {
+    background: linear-gradient(
+      0deg,
+      #310717cb,
+      #350d2366 57%,
+      transparent 82%
+    );
+  }
+  .hero .copy h1,
+  .hero .copy small {
+    text-shadow: 0 1px 6px #2a0a1a70;
+  }
+  #edit .grid {
+    gap: 18px 12px;
+  }
+  .grid article {
+    --pad: clamp(10px, 2.9vw, 15px);
+  }
+  .grid .info {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .grid .info button {
+    text-align: left;
+  }
+  .grid .info b {
+    font-size: 15px;
+  }
+  .grid article p {
+    margin-top: 3px;
+    line-height: 1.45;
+  }
+  .grid .options {
+    margin-top: 4px;
+  }
+  .panel .bar {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+  .shopfoot .partners,
+  .infoPartners .partners {
+    padding: 16px 12px;
+  }
+}

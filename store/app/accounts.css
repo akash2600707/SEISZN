@@ -78,7 +78,7 @@
   font-size: 13px;
 }
 .err,
-.info {
+p.info {
   padding: 12px 15px;
   background: #f4ece5;
   color: #502936;
